@@ -20,10 +20,13 @@ const KEEP = 10;
 
 export type PendingBooking = Record<string, unknown>;
 
-type Entry = { id: string; turn: string; at: number; args: PendingBooking } | { used: string };
+/** What is waiting for a yes: a booking, a salary payment from the wallet, or a worker's withdrawal. */
+export type PendingKind = "booking" | "wallet_payment" | "withdraw";
+
+type Entry = { id: string; turn: string; at: number; args: PendingBooking; kind?: PendingKind } | { used: string };
 
 export type Claim =
-  | { ok: true; id: string; args: PendingBooking }
+  | { ok: true; id: string; args: PendingBooking; kind: PendingKind }
   | { ok: false; reason: "missing" | "same_turn" | "expired" };
 
 export class BookingConfirmations {
@@ -55,22 +58,24 @@ export class BookingConfirmations {
   }
 
   /** Saves a previewed booking; a newer preview replaces older ones. */
-  async save(args: PendingBooking, turn: string, now = Date.now()): Promise<string> {
-    const id = `bk-${randomBytes(4).toString("hex")}`;
-    await this.push({ id, turn, at: now, args });
+  async save(args: PendingBooking, turn: string, now = Date.now(), kind: PendingKind = "booking"): Promise<string> {
+    const id = `${kind === "booking" ? "bk" : "pa"}-${randomBytes(4).toString("hex")}`;
+    await this.push({ id, turn, at: now, args, kind });
     return id;
   }
 
   /** The latest previewed booking, if the user has had a turn to answer it. */
-  async latest(turn: string, now = Date.now()): Promise<Claim> {
+  async latest(turn: string, now = Date.now(), kinds: PendingKind[] = ["booking"]): Promise<Claim> {
     const all = await this.entries();
     const used = new Set(all.flatMap((e) => ("used" in e ? [e.used] : [])));
-    const pending = all.filter((e): e is Extract<Entry, { id: string }> => "id" in e);
+    const pending = all.filter(
+      (e): e is Extract<Entry, { id: string }> => "id" in e && kinds.includes(e.kind ?? "booking"),
+    );
     const last = pending.at(-1);
     if (!last || used.has(last.id)) return { ok: false, reason: "missing" };
     if (now - last.at > this.ttlSeconds * 1000) return { ok: false, reason: "expired" };
     if (last.turn === turn) return { ok: false, reason: "same_turn" };
-    return { ok: true, id: last.id, args: last.args };
+    return { ok: true, id: last.id, args: last.args, kind: last.kind ?? "booking" };
   }
 
   async markUsed(id: string) {

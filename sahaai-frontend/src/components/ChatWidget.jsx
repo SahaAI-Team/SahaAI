@@ -6,6 +6,10 @@ import { useAuth } from "../context/AuthContext";
 import { useI18n } from "../i18n";
 import { canListen, canSpeak, listen, speak, stopSpeaking } from "../lib/speech";
 import WorkerRecommendations from "./WorkerRecommendations";
+import { notifyWalletChanged } from "./WalletPanel";
+
+/** Fired when the assistant changed data (detail: tool names), so open screens can reload. */
+export const DATA_CHANGED_EVENT = "sahaai:data-changed";
 
 const SUGGESTION_KEYS = {
   household: ["chat.suggest.h1", "chat.suggest.h2", "chat.suggest.h3"],
@@ -46,7 +50,7 @@ async function postChat(message, language) {
 }
 
 /** Reads the SSE stream: text chunks go to onToken, recommended workers to onWorkers. */
-async function readStream(res, { onToken, onWorkers }) {
+async function readStream(res, { onToken, onWorkers, onDone }) {
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -63,6 +67,7 @@ async function readStream(res, { onToken, onWorkers }) {
       try {
         if (name === "token") onToken(JSON.parse(data).text);
         else if (name === "workers") onWorkers(JSON.parse(data).workers);
+        else if (name === "done") onDone?.(JSON.parse(data));
       } catch {
         // ignore a malformed event rather than break the whole reply
       }
@@ -147,6 +152,12 @@ export default function ChatWidget() {
         await readStream(res, { onToken: (tok) => {
             reply += tok;
             patchLast((prev) => prev + tok);
+          },
+          onDone: ({ changed } = {}) => {
+            if (changed?.length) {
+              window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT, { detail: changed }));
+              notifyWalletChanged();
+            }
           }, onWorkers: setLastWorkers });
       }
       // a reply arrived, so the assistant is reachable again

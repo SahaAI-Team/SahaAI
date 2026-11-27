@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ToolSpec } from "../infra/llm.js";
 import type { Retriever } from "../rag/retriever.js";
 import { SERVICE_TYPES } from "../rag/retriever.js";
-import type { BookingConfirmations } from "./confirmations.js";
+import type { BookingConfirmations, PendingKind } from "./confirmations.js";
 import type { GatewayClient, Method } from "./gateway.js";
 import { devanagariToLatin, nameScore } from "./names.js";
 import { TOOL_POLICY, type ToolName } from "./guardrails/permissions.js";
@@ -360,6 +360,167 @@ const DEFS: Record<ToolName, ToolDef> = {
       comment: z.string().max(1000).optional(),
     }),
     run: (a, ctx) => viaGateway(ctx, "POST", "/api/v1/reviews", a),
+  },
+  file_complaint: {
+    description:
+      "Household only: FILE a complaint against a worker. It is saved at once and shows in the app under Complaints, where the SahaAI team reviews it. Use the user's own words for description. Give workerName exactly as the user said it (any script), or workerId; bookingId if known. If the user hasn't said what went wrong, ask first.",
+    schema: z.object({
+      description: z.string().min(5).max(4000),
+      workerName: z.string().max(100).optional(),
+      workerId: objectId.optional(),
+      bookingId: objectId.optional(),
+    }),
+    async run(a, ctx) {
+      let workerId = a.workerId;
+      let bookingId = a.bookingId;
+      let workerName: string | null = null;
+      if (!workerId) {
+        if (!a.workerName) return { ok: false, detail: "ask the user which worker the complaint is about", data: null };
+        // The complaint is about someone they booked: find them among the household's own bookings
+        const r = await ctx.gateway.call("GET", "/api/v1/bookings/my", ctx.user.token);
+        const list = ((r.data as { data?: any[] } | null)?.data ?? []) as any[];
+        const scored = list
+          .map((b) => ({ b, score: nameScore(a.workerName!, b.worker_name ?? "") }))
+          .filter((x) => x.score > 0)
+          .sort((x, y) => y.score - x.score);
+        if (!scored.length) {
+          return { ok: false, detail: `no booking with a worker named "${a.workerName}" was found`, data: null };
+        }
+        const best = scored.filter((x) => x.score === scored[0]!.score);
+        const ids = new Set(best.map((x) => String(x.b.worker_id)));
+        if (ids.size > 1) {
+          return {
+            ok: false,
+            detail: "more than one worker matches that name: ask which one",
+            data: { candidates: [...new Set(best.map((x) => x.b.worker_name))] },
+          };
+        }
+        workerId = String(best[0]!.b.worker_id);
+        workerName = best[0]!.b.worker_name ?? null;
+        bookingId ??= String(best[0]!.b.id ?? best[0]!.b._id); // newest booking with them
+      }
+      const r = await viaGateway(ctx, "POST", "/api/v1/complaints", { workerId, bookingId, description: a.description });
+      if (!r.ok) return r;
+      const c = ((r.data as { data?: Record<string, unknown> } | null)?.data ?? {}) as Record<string, unknown>;
+      return {
+        ...r,
+        detail: "complaint filed",
+        data: { filed: true, complaint_id: c.id ?? c._id, worker: workerName, status: c.status ?? "open", where_to_see_it: "Complaints tab in the app" },
+      };
+    },
+  },
+  list_my_complaints: {
+    description: "List the complaints the user has filed (household) or that concern them, with their status (open / reviewing / resolved).",
+    schema: z.object({}),
+    run: (_a, ctx) => viaGateway(ctx, "GET", "/api/v1/complaints/my"),
+  },
+  get_wallet: {
+    description:
+      "Show the user's SahaAI wallet: balance, money held as booking deposits, recent activity; for workers also the payout method and payouts.",
+    schema: z.object({}),
+    async run(_a, ctx) {
+      const r = await viaGateway(ctx, "GET", "/api/v1/wallet");
+      if (!r.ok) return r;
+      const w = ((r.data as { data?: any } | null)?.data ?? {}) as any;
+      return {
+        ...r,
+        data: {
+          // held deposits are NOT part of the balance: they were already taken out of it
+          available_balance_rs: w.balance,
+          locked_in_booking_deposits_rs_not_included_in_balance: w.held,
+          deposits: w.deposits,
+          payout_method: w.payout_method?.label ?? null,
+          auto_payout: w.auto_payout,
+          recent: (w.entries ?? []).slice(0, 5),
+          payouts: (w.payouts ?? []).slice(0, 3),
+        },
+      };
+    },
+  },
+  preview_salary_payment: {
+    description:
+      "STEP 1 of paying a worker's salary FROM THE WALLET (household only). Checks the amount due for the booking and month and whether the wallet covers it, and saves the payment as waiting for the user's yes. Nothing is paid yet. Use list_my_bookings to get bookingId. amount is optional (default: the full amount due).",
+    schema: z.object({
+      bookingId: objectId,
+      month: z.string().regex(/^\d{4}-\d{2}$/, "must be YYYY-MM").optional(),
+      amount: z.number().positive().max(1_000_000).optional(),
+    }),
+    async run(a, ctx) {
+      const sal = await viaGateway(ctx, "GET", `/api/v1/bookings/${a.bookingId}/salary${a.month ? `?month=${a.month}` : ""}`);
+      if (!sal.ok) return sal;
+      const s = ((sal.data as { data?: any } | null)?.data ?? {}) as any;
+      const due = Number(s.balance_due ?? 0);
+      const month = a.month ?? s.month;
+      if (due < 1) return { ok: true, detail: "nothing due", data: { nothing_due: true, month } };
+      const amount = Math.min(a.amount ?? due, due);
+      const wal = await viaGateway(ctx, "GET", "/api/v1/wallet");
+      const balance = Number(((wal.data as { data?: any } | null)?.data ?? {}).balance ?? 0);
+      if (balance < amount) {
+        return {
+          ok: true,
+          detail: "wallet too low",
+          data: { due_rs: due, wallet_balance_rs: balance, must_add_rs: Math.ceil(amount - balance), month,
+            next_step: `Tell the user to add Rs ${Math.ceil(amount - balance)} in the app (Payments > Wallet > Add money) first, or pay by UPI/card from the booking page.` },
+        };
+      }
+      if (ctx.confirmations) await ctx.confirmations.save({ bookingId: a.bookingId, month, amount }, ctx.turnId ?? "", Date.now(), "wallet_payment");
+      return {
+        ok: true,
+        detail: "preview only: nothing paid",
+        data: {
+          paid: false, month, amount_rs: amount, due_rs: due, wallet_balance_rs: balance,
+          next_step: `Tell the user: Rs ${amount} salary for ${month} will be paid from their wallet to the worker. Ask them to confirm. Call confirm_payment only after they say yes in their NEXT message.`,
+        },
+      };
+    },
+  },
+  preview_withdrawal: {
+    description:
+      "STEP 1 of a worker withdrawing their earnings to their bank/UPI (worker only). Checks the balance and payout method and saves the withdrawal as waiting for the user's yes. Nothing is sent yet. amount is optional (default: the whole balance).",
+    schema: z.object({ amount: z.number().positive().max(1_000_000).optional() }),
+    async run(a, ctx) {
+      const wal = await viaGateway(ctx, "GET", "/api/v1/wallet");
+      if (!wal.ok) return wal;
+      const w = ((wal.data as { data?: any } | null)?.data ?? {}) as any;
+      const balance = Number(w.balance ?? 0);
+      if (!w.payout_method) {
+        return { ok: true, detail: "no payout method", data: { balance_rs: balance,
+          next_step: "Tell the worker to add their UPI ID or bank account first: Earnings > Wallet > Payout method." } };
+      }
+      if (balance < 1) return { ok: true, detail: "nothing to withdraw", data: { balance_rs: balance } };
+      const amount = Math.min(a.amount ?? balance, balance);
+      if (ctx.confirmations) await ctx.confirmations.save({ amount }, ctx.turnId ?? "", Date.now(), "withdraw");
+      return {
+        ok: true,
+        detail: "preview only: nothing sent",
+        data: {
+          sent: false, amount_rs: amount, balance_rs: balance, to: w.payout_method.label,
+          next_step: `Tell the worker: Rs ${amount} will be sent to ${w.payout_method.label}. Ask them to confirm. Call confirm_payment only after they say yes in their NEXT message.`,
+        },
+      };
+    },
+  },
+  confirm_payment: {
+    description:
+      "STEP 2 for money: carries out exactly what preview_salary_payment or preview_withdrawal saved. Takes no details. Only call it when the user's latest message clearly agrees (yes / ok / haan / हाँ / हो / होय / ठीक है / pay it / send it).",
+    schema: z.object({}),
+    async run(_a, ctx) {
+      if (!ctx.confirmations) return { ok: false, detail: "not paid: nothing is waiting for confirmation", data: null };
+      const kinds: PendingKind[] = ctx.user.role === "worker" ? ["withdraw"] : ["wallet_payment"];
+      const claim = await ctx.confirmations.latest(ctx.turnId ?? "", Date.now(), kinds);
+      if (!claim.ok) {
+        const why: Record<string, string> = {
+          missing: "not paid: nothing is waiting for confirmation. Preview it first and ask the user.",
+          same_turn: "not paid: the user hasn't answered yet. Ask them to confirm and wait for their reply.",
+          expired: "not paid: the summary is more than 30 minutes old. Preview it again.",
+        };
+        return { ok: false, detail: why[claim.reason] ?? "not paid", data: null };
+      }
+      await ctx.confirmations.markUsed(claim.id); // one yes moves money once
+      return claim.kind === "withdraw"
+        ? viaGateway(ctx, "POST", "/api/v1/wallet/withdraw", claim.args)
+        : viaGateway(ctx, "POST", "/api/v1/payments/wallet", claim.args);
+    },
   },
 };
 

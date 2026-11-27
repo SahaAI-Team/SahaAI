@@ -69,6 +69,7 @@ export const chatRouter = (deps: Deps) => {
       // 1) Produce the complete answer first, so moderation runs before any byte is streamed.
       let text: string;
       let degraded = false;
+      let changed: string[] = [];
       let canaries = [PROMPT_CANARY];
       let workers: WorkerCardData[] = [];
       try {
@@ -90,6 +91,8 @@ export const chatRouter = (deps: Deps) => {
         text = turn.text;
         canaries = [PROMPT_CANARY, turn.nonce];
         workers = turn.workers;
+        // what the assistant actually changed, so the app can refresh those screens
+        changed = [...new Set(turn.ledger.filter((e) => e.mutating && e.ok).map((e) => e.tool))];
       } catch (err) {
         deps.log.error("chat turn failed", {
           user: user.id,
@@ -117,7 +120,7 @@ export const chatRouter = (deps: Deps) => {
       }
       // Recommendation cards: built server-side from the search result; withheld if the reply was blocked.
       if (workers.length && moderated.allowed && !degraded) sse(res, "workers", { workers });
-      sse(res, "done", { degraded, blocked: !moderated.allowed });
+      sse(res, "done", { degraded, blocked: !moderated.allowed, changed });
       res.end();
 
       // 3) Persist masked transcript (skip degraded turns so errors don't pollute memory).

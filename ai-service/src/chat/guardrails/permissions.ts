@@ -18,6 +18,12 @@ export const TOOL_POLICY = {
   get_salary: { roles: ["household", "worker"], mutating: false }, // live salary from attendance
   record_cash_payment: { roles: ["household"], mutating: true }, // online payment needs the in-app Razorpay checkout
   submit_review: { roles: ["household"], mutating: true },
+  file_complaint: { roles: ["household"], mutating: true }, // saved at once, shows under Complaints
+  list_my_complaints: { roles: ["household", "worker"], mutating: false },
+  get_wallet: { roles: ["household", "worker"], mutating: false },
+  preview_salary_payment: { roles: ["household"], mutating: false }, // saves a pending payment, pays nothing
+  preview_withdrawal: { roles: ["worker"], mutating: false }, // saves a pending withdrawal, sends nothing
+  confirm_payment: { roles: ["household", "worker"], mutating: true }, // needs a preview from an earlier turn
 } as const satisfies Record<string, { roles: readonly Role[]; mutating: boolean }>;
 
 export type ToolName = keyof typeof TOOL_POLICY;

@@ -5,7 +5,10 @@ export interface LedgerEntry {
   detail: string;
 }
 
-const ACTION = "(?:booked|confirmed|cancell?ed|paid|submitted|marked|created|scheduled|recorded|completed|processed|placed|approved|rejected|requested)";
+// Includes the "handled it" verbs a model uses when it has NO tool for something:
+// "I've forwarded / logged / filed / escalated your complaint" (a real false claim we saw).
+const ACTION =
+  "(?:booked|confirmed|cancell?ed|paid|submitted|marked|created|scheduled|recorded|completed|processed|placed|approved|rejected|requested|filed|forwarded|logged|registered|raised|escalated|reported|lodged|sent|withdrawn|transferred|notified|passed\\s+on)";
 
 /**
  * Claims that THIS action just happened for THIS user: first person ("I've booked"),
@@ -38,7 +41,7 @@ const NOT_HABITUAL = String.raw`(?!\s*जा)`;
 const INDIC_CLAIM = new RegExp(
   [
     // Hindi: "<thing> … <perfective verb>", "मैंने … <perfective verb>"
-    String.raw`(?:बुक|बुकिंग|भुगतान|पेमेंट|हाज़िरी|हाजिरी|अटेंडेंस|रिव्यू|रिक्वेस्ट|शिकायत)[^।.!?|]{0,25}?${DONE_HI}${NOT_HABITUAL}`,
+    String.raw`(?:बुक|बुकिंग|भुगतान|पेमेंट|हाज़िरी|हाजिरी|अटेंडेंस|रिव्यू|रिक्वेस्ट|शिकायत|कंप्लेंट)[^।.!?|]{0,25}?${DONE_HI}${NOT_HABITUAL}`,
     String.raw`मैंने[^।.!?|]{0,30}?${DONE_HI}${NOT_HABITUAL}`,
     "सफलतापूर्वक",
     // Marathi
@@ -46,7 +49,7 @@ const INDIC_CLAIM = new RegExp(
     String.raw`(?:^|\s)मी\s[^।.!?|]{0,30}?${DONE_MR}${NOT_HABITUAL}`,
     "यशस्वीरित्या|यशस्वीपणे",
     // Hinglish (Latin script)
-    String.raw`\b(?:book|booking|payment|attendance|review|request)\b[^.!?|]{0,25}?\b(?:kar\s?(?:di|diya|diye)|ho\s?(?:gayi|gaya|gai)|laga\s?di|bhej\s?(?:di|diya))\b`,
+    String.raw`\b(?:book|booking|payment|attendance|review|request|complaint|shikayat)\b[^.!?|]{0,25}?\b(?:kar\s?(?:di|diya|diye)|ho\s?(?:gayi|gaya|gai)|laga\s?di|bhej\s?(?:di|diya))\b`,
   ].join("|"),
   "iu",
 );
