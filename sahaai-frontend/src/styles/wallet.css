@@ -1,0 +1,324 @@
+/* ==========================================================================
+   Wallet: balance card, top-up, deposits, payouts, activity
+   ========================================================================== */
+
+.wallet-card {
+  padding: 20px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wallet-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.wallet-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 176, 32, 0.14);
+  color: var(--marigold);
+}
+.wallet-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.wallet-balance > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.wallet-balance strong {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink-0);
+}
+.wallet-balance em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wallet-add {
+  flex-shrink: 0;
+}
+
+.wallet-hint {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-1);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+.wallet-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--good);
+}
+.wallet-hint-test svg {
+  color: var(--wait);
+}
+
+.wallet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.wallet-form > .btn-ghost {
+  align-self: flex-start;
+}
+.wallet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wallet-form-row {
+  display: flex;
+  gap: 10px;
+}
+.wallet-form-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.wallet-form-row .btn {
+  flex-shrink: 0;
+}
+
+.wallet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.wallet-section > strong,
+.wallet-section-head strong {
+  font-size: 13.5px;
+}
+.wallet-section > .btn-ghost {
+  align-self: flex-start;
+}
+.wallet-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wallet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wallet-list li + li {
+  border-top: 1px solid var(--line);
+}
+.wallet-entry,
+.wallet-row-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: var(--ink-0);
+}
+.wallet-row-link svg {
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+.wallet-row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  font-weight: 600;
+}
+.wallet-row-main small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wallet-amt {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wallet-plus {
+  color: var(--good);
+}
+.wallet-minus {
+  color: var(--ink-1);
+}
+
+.payout-method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 14px;
+}
+.payout-method svg {
+  color: var(--marigold);
+}
+
+.payout-processed { background: var(--good-dim); color: var(--good); }
+.payout-failed,
+.payout-reversed { background: var(--bad-dim); color: var(--bad); }
+.payout-queued,
+.payout-processing { background: var(--wait-dim); color: var(--wait); }
+
+/* segmented control (UPI | Bank) */
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  align-self: flex-start;
+}
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-1);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.seg-btn-active {
+  background: var(--marigold);
+  color: var(--ink-inverse);
+}
+
+/* switch */
+.wallet-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink-1);
+  cursor: pointer;
+  padding: 4px 0;
+}
+.wallet-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.wallet-toggle-track {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg-3, #2a2a27);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.wallet-toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink-0);
+  transition: transform 0.15s ease;
+}
+.wallet-toggle input:checked + .wallet-toggle-track {
+  background: var(--marigold);
+}
+.wallet-toggle input:checked + .wallet-toggle-track::after {
+  transform: translateX(18px);
+  background: var(--ink-inverse);
+}
+.wallet-toggle input:focus-visible + .wallet-toggle-track {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+.wallet-toggle span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* deposit box in the booking form */
+.deposit-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 176, 32, 0.35);
+  background: rgba(255, 176, 32, 0.07);
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.deposit-box-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.deposit-box-row strong {
+  color: var(--ink-0);
+  font-variant-numeric: tabular-nums;
+}
+.deposit-box-short strong {
+  color: var(--wait);
+}
+.deposit-box small {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .wallet-card {
+    padding: 16px;
+  }
+  .wallet-top {
+    flex-wrap: wrap;
+  }
+  .wallet-add {
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+  }
+  .wallet-balance strong {
+    font-size: 28px;
+  }
+}

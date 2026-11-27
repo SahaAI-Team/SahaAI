@@ -1,0 +1,264 @@
+{
+  "synthetic": true,
+  "text": {
+    "features": "char_wb 2-5 TF-IDF",
+    "data": "SYNTHETIC (composed from phrase banks, en/hi/mr/Hinglish)",
+    "split": "held-out issue phrases (GroupShuffleSplit by phrase_id, 25%): test sentences describe problems never seen in training",
+    "n_train": 6734,
+    "n_test": 2266,
+    "vocabulary_size": 10186,
+    "category_macro_f1": 0.4655,
+    "category_macro_f1_model_only": 0.4181,
+    "category_accuracy": 0.5415,
+    "keyword_baseline_macro_f1": 0.5246,
+    "sentiment_macro_f1": 0.5062,
+    "severity_mae": 0.1718,
+    "serious_incident_recall": 0.6949,
+    "serious_incident_recall_model_only": 0.2437,
+    "serious_incident_precision": 0.9649,
+    "per_language": {
+      "en": {
+        "n": 669,
+        "category_macro_f1": 0.3441,
+        "sentiment_accuracy": 0.8565,
+        "severity_mae": 0.1988
+      },
+      "hi": {
+        "n": 578,
+        "category_macro_f1": 0.4115,
+        "sentiment_accuracy": 0.8443,
+        "severity_mae": 0.2084
+      },
+      "hinglish": {
+        "n": 466,
+        "category_macro_f1": 0.3856,
+        "sentiment_accuracy": 0.9099,
+        "severity_mae": 0.136
+      },
+      "mr": {
+        "n": 553,
+        "category_macro_f1": 0.551,
+        "sentiment_accuracy": 0.8608,
+        "severity_mae": 0.1312
+      }
+    },
+    "category_report": {
+      "behavior_conduct": {
+        "precision": 0.3088235294117647,
+        "recall": 0.20655737704918034,
+        "f1-score": 0.2475442043222004,
+        "support": 305.0
+      },
+      "communication": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 114.0
+      },
+      "other": {
+        "precision": 0.37202380952380953,
+        "recall": 0.36443148688046645,
+        "f1-score": 0.36818851251840945,
+        "support": 343.0
+      },
+      "payment_dispute": {
+        "precision": 0.9,
+        "recall": 0.3724137931034483,
+        "f1-score": 0.526829268292683,
+        "support": 145.0
+      },
+      "punctuality": {
+        "precision": 0.6948853615520282,
+        "recall": 0.7519083969465649,
+        "f1-score": 0.7222731439046746,
+        "support": 524.0
+      },
+      "safety_security": {
+        "precision": 0.4959349593495935,
+        "recall": 0.8714285714285714,
+        "f1-score": 0.6321243523316062,
+        "support": 210.0
+      },
+      "theft_or_misconduct": {
+        "precision": 0.87248322147651,
+        "recall": 0.7558139534883721,
+        "f1-score": 0.8099688473520249,
+        "support": 344.0
+      },
+      "work_quality": {
+        "precision": 0.34498834498834496,
+        "recall": 0.5266903914590747,
+        "f1-score": 0.4169014084507042,
+        "support": 281.0
+      },
+      "accuracy": 0.5414827890556045,
+      "macro avg": {
+        "precision": 0.49864240328775633,
+        "recall": 0.48115549629445975,
+        "f1-score": 0.4654787171465379,
+        "support": 2266.0
+      },
+      "weighted avg": {
+        "precision": 0.5373510887835732,
+        "recall": 0.5414827890556045,
+        "f1-score": 0.5230254663168385,
+        "support": 2266.0
+      }
+    },
+    "category_confusion": {
+      "labels": [
+        "behavior_conduct",
+        "communication",
+        "other",
+        "payment_dispute",
+        "punctuality",
+        "safety_security",
+        "theft_or_misconduct",
+        "work_quality"
+      ],
+      "matrix": [
+        [
+          63,
+          0,
+          108,
+          0,
+          31,
+          37,
+          32,
+          34
+        ],
+        [
+          53,
+          0,
+          12,
+          0,
+          21,
+          0,
+          0,
+          28
+        ],
+        [
+          42,
+          0,
+          125,
+          0,
+          35,
+          21,
+          0,
+          120
+        ],
+        [
+          22,
+          3,
+          48,
+          54,
+          6,
+          0,
+          6,
+          6
+        ],
+        [
+          0,
+          0,
+          17,
+          0,
+          394,
+          47,
+          0,
+          66
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          183,
+          0,
+          24
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          3,
+          77,
+          260,
+          3
+        ],
+        [
+          24,
+          0,
+          23,
+          5,
+          77,
+          4,
+          0,
+          148
+        ]
+      ]
+    },
+    "random_split_macro_f1_for_reference": 1.0
+  },
+  "embedding_model": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+  "text_embedding": {
+    "features": "multilingual sentence embeddings (384-d, same model as RAG)",
+    "category_macro_f1": 0.8707,
+    "category_macro_f1_model_only": 0.8123,
+    "sentiment_macro_f1": 0.8796,
+    "severity_mae": 0.1156,
+    "serious_incident_recall": 0.9711,
+    "serious_incident_recall_model_only": 0.5903,
+    "per_language": {
+      "en": {
+        "n": 669,
+        "category_macro_f1": 0.9528
+      },
+      "hi": {
+        "n": 578,
+        "category_macro_f1": 0.9041
+      },
+      "hinglish": {
+        "n": 466,
+        "category_macro_f1": 0.4576
+      },
+      "mr": {
+        "n": 553,
+        "category_macro_f1": 0.7739
+      }
+    }
+  },
+  "fraud": {
+    "data": "SYNTHETIC (simulated sybil / collusion / sabotage patterns + 2% label noise)",
+    "n_train": 9000,
+    "n_test": 3000,
+    "fake_rate": 0.1421,
+    "roc_auc": 0.9223,
+    "pr_auc": 0.8609,
+    "logistic_regression_roc_auc": 0.9165,
+    "threshold": 0.7,
+    "precision_at_threshold": 0.9541,
+    "recall_at_threshold": 0.8286,
+    "flag_rate_by_kind": {
+      "sybil": 0.9791,
+      "collusion": 0.9643,
+      "sabotage": 0.9792,
+      "genuine": 0.003
+    },
+    "feature_importance": {
+      "duplicate_text_score": 0.7398,
+      "reviewer_rating_std": 0.0849,
+      "rating_deviation": 0.046,
+      "booking_to_review_hours_log": 0.046,
+      "pair_review_count": 0.0357,
+      "reviewer_reviews_last_24h": 0.0141,
+      "reviewer_share_of_worker_reviews": 0.0116,
+      "text_length_log": 0.0076,
+      "worker_review_burst": 0.0068,
+      "reviewer_account_age_days_log": 0.006,
+      "reviewer_review_count_log": 0.0015,
+      "is_extreme_rating": 0.0
+    }
+  }
+}

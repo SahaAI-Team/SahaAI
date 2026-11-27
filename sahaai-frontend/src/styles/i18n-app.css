@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Language picker, availability grid, time slots, learned feed, trust & safety
+   ========================================================================== */
+
+/* Devanagari needs a little more line height and slightly larger text to stay readable */
+:lang(hi),
+:lang(mr) {
+  line-height: 1.65;
+}
+html:lang(hi) body,
+html:lang(mr) body {
+  font-size: 15.5px;
+}
+html:lang(hi) h1,
+html:lang(mr) h1 {
+  line-height: 1.3;
+}
+
+/* Android app: keep content clear of the status bar / gesture area */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- first-launch language gate ---------- */
+.lang-gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 50% 0%, var(--bg-2), var(--bg-0) 70%);
+}
+.lang-gate-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.lang-gate-mark {
+  width: 52px;
+  height: 52px;
+  font-size: 26px;
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.lang-gate-card h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+}
+.lang-gate-sub {
+  color: var(--ink-1);
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.lang-gate-continue {
+  margin-top: 8px;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+/* ---------- language options (big, tappable) ---------- */
+.lang-options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lang-option-row {
+  display: flex;
+  gap: 8px;
+}
+.lang-option {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 12px 44px 12px 16px;
+  background: var(--bg-2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-0);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.lang-option strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+.lang-option span {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.lang-option:hover {
+  background: var(--bg-hover);
+}
+.lang-option-active {
+  border-color: var(--marigold);
+  background: color-mix(in srgb, var(--marigold) 10%, var(--bg-2));
+}
+.lang-option-check {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--marigold);
+}
+.lang-speak {
+  width: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg-2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-1);
+  cursor: pointer;
+}
+.lang-speak:hover {
+  color: var(--marigold);
+  border-color: var(--line-strong);
+}
+.lang-options-sm .lang-option {
+  min-height: 48px;
+  padding: 8px 40px 8px 12px;
+}
+.lang-options-sm .lang-option strong {
+  font-size: 16px;
+}
+.lang-options-sm .lang-speak {
+  width: 44px;
+}
+
+/* ---------- compact switcher ---------- */
+.lang-switch {
+  position: relative;
+}
+.lang-switch-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 150px;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.lang-menu-left {
+  left: 0;
+  right: auto;
+}
+.lang-menu button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-0);
+  font-size: 15px;
+  cursor: pointer;
+}
+.lang-menu button:hover,
+.lang-menu button[aria-selected="true"] {
+  background: var(--bg-3);
+}
+.lang-menu svg {
+  color: var(--marigold);
+}
+.auth-lang-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+/* ---------- assistant: read aloud + voice input ---------- */
+.chat-msg-bot {
+  position: relative;
+}
+.chat-speak {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.chat-speak:hover {
+  color: var(--marigold);
+  background: var(--bg-2);
+}
+.chat-mic {
+  border-radius: var(--r-pill);
+}
+.chat-mic-on {
+  color: var(--bad);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--bad) 25%, transparent);
+  }
+}
+
+/* ---------- forms ---------- */
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.chip-sub {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+.form-banner-warn {
+  background: var(--wait-dim);
+  color: var(--wait);
+  align-items: flex-start;
+  font-size: 13px;
+}
+.form-banner-warn svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.slot-chip {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  color: var(--ink-1);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* ---------- availability editor (worker profile) ---------- */
+.avail-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.avail-grid {
+  display: grid;
+  grid-template-columns: minmax(84px, 1.2fr) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.avail-row {
+  display: contents;
+}
+.avail-slot-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+  text-align: center;
+}
+.avail-slot-head small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.avail-day {
+  display: flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.avail-cell {
+  min-height: 44px; /* comfortable thumb target */
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-2);
+  color: var(--ink-inverse);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.avail-cell:hover {
+  border-color: var(--line-strong);
+}
+.avail-cell-on {
+  background: var(--marigold);
+  border-color: var(--marigold);
+}
+.avail-summary {
+  margin-bottom: 20px;
+}
+.avail-summary h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.avail-summary ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.avail-summary li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.avail-summary li strong {
+  min-width: 92px;
+}
+.avail-summary li span {
+  color: var(--ink-1);
+}
+
+/* ---------- busy slots in the booking form ---------- */
+.busy-list {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.busy-list ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.busy-list li {
+  display: flex;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+}
+.busy-list li span {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.busy-confirmed {
+  background: var(--bad-dim);
+  color: var(--bad);
+}
+.busy-pending {
+  background: var(--wait-dim);
+  color: var(--wait);
+}
+
+/* ---------- learned "Recommended for you" feed ---------- */
+.for-you {
+  margin-bottom: 26px;
+}
+.for-you-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.for-you-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+.for-you-head h2 svg {
+  color: var(--marigold);
+}
+.for-you-head span {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.for-you-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 300px);
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+.for-you-item {
+  scroll-snap-align: start;
+}
+.reason-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -2px 0 10px;
+}
+.reason-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  color: var(--ink-1);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.reason-chip-new {
+  background: color-mix(in srgb, var(--marigold) 16%, var(--bg-2));
+  color: var(--marigold);
+}
+
+/* ---------- trust & safety (admin desk) ---------- */
+.complaint-urgent {
+  border-left: 3px solid var(--bad);
+}
+.priority-chip,
+.category-chip {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.priority-urgent {
+  background: var(--bad);
+  color: var(--ink-inverse);
+}
+.priority-high {
+  background: var(--bad-dim);
+  color: var(--bad);
+}
+.priority-medium {
+  background: var(--wait-dim);
+  color: var(--wait);
+}
+.priority-low {
+  background: var(--bg-3);
+  color: var(--ink-1);
+}
+.category-chip {
+  background: var(--bg-3);
+  color: var(--ink-0);
+  font-weight: 600;
+}
+.severity-meter {
+  width: 64px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.severity-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--wait), var(--bad));
+}
+.complaint-worker {
+  font-size: 13px;
+  color: var(--ink-1);
+  margin: 6px 0 2px;
+}
+.complaint-summary {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+@media (max-width: 560px) {
+  .avail-grid {
+    grid-template-columns: 76px repeat(3, minmax(0, 1fr));
+  }
+  .lang-switch-btn span {
+    display: none; /* icon only in the tight navbar; the menu still shows names */
+  }
+  .for-you-row {
+    grid-auto-columns: 82%;
+  }
+}
+
+/* assistant is reading its reply aloud (voice conversation) */
+.chat-mic-speaking {
+  color: var(--marigold);
+  animation: mic-speak 0.9s ease-in-out infinite;
+}
+@keyframes mic-speak {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--marigold) 25%, transparent);
+  }
+}

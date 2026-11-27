@@ -1,0 +1,16 @@
+{
+  "appId": "in.sahaai.app",
+  "appName": "SahaAI",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#111110"
+  },
+  "plugins": {
+    "StatusBar": { "style": "DARK", "backgroundColor": "#111110" }
+  }
+}

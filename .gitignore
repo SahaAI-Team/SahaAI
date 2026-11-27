@@ -1,0 +1,51 @@
+# ───────────── Secrets: never commit ─────────────
+# Real config lives in .env files; only the *.example templates are committed.
+.env
+.env.*
+!.env.example
+!.env.android.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+credentials*.json
+service-account*.json
+
+# ───────────── Dependencies & builds ─────────────
+node_modules/
+dist/
+build/
+coverage/
+*.log
+*.tsbuildinfo
+
+# ───────────── Android (machine-specific + generated) ─────────────
+sahaai-frontend/android/local.properties
+sahaai-frontend/android/.gradle/
+sahaai-frontend/android/.idea/
+sahaai-frontend/android/app/build/
+sahaai-frontend/android/build/
+sahaai-frontend/android/capacitor-cordova-android-plugins/build/
+# copied in by `npx cap sync` from the web build
+sahaai-frontend/android/app/src/main/assets/public/
+*.apk
+*.aab
+
+# ───────────── ML ─────────────
+ml/data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ───────────── Editors / OS / tools ─────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.architectiq/

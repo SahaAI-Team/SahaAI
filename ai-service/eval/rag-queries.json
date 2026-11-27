@@ -1,0 +1,265 @@
+{
+  "_about": "Hand-written RAG test set. Each query has exactly one relevant FAQ key; any language version of that doc counts as a hit. lang = language the question is written in (hinglish = Hindi in Latin script).",
+  "queries": [
+    {
+      "lang": "en",
+      "q": "how do I book a maid",
+      "key": "how-booking-works"
+    },
+    {
+      "lang": "en",
+      "q": "what happens after the worker accepts my request",
+      "key": "how-booking-works"
+    },
+    {
+      "lang": "en",
+      "q": "can I book someone for just two hours",
+      "key": "booking-types"
+    },
+    {
+      "lang": "en",
+      "q": "will the hourly price change if the worker raises their rate",
+      "key": "booking-types"
+    },
+    {
+      "lang": "en",
+      "q": "what time slots can I choose",
+      "key": "time-slots"
+    },
+    {
+      "lang": "en",
+      "q": "why can't I book her at 10 pm",
+      "key": "time-slots"
+    },
+    {
+      "lang": "en",
+      "q": "who marks attendance",
+      "key": "attendance-who-marks"
+    },
+    {
+      "lang": "en",
+      "q": "can a worker mark themselves present",
+      "key": "attendance-who-marks"
+    },
+    {
+      "lang": "en",
+      "q": "owner was not home, how do I get my attendance",
+      "key": "attendance-owner-absent"
+    },
+    {
+      "lang": "en",
+      "q": "how is the amount due calculated for hourly work",
+      "key": "attendance-summary"
+    },
+    {
+      "lang": "en",
+      "q": "how do I rate my cook",
+      "key": "reviews"
+    },
+    {
+      "lang": "en",
+      "q": "report a problem with the driver",
+      "key": "complaints"
+    },
+    {
+      "lang": "en",
+      "q": "how is the reliability score calculated",
+      "key": "reliability-score"
+    },
+    {
+      "lang": "en",
+      "q": "can I cancel after the job is completed",
+      "key": "cancellation"
+    },
+    {
+      "lang": "en",
+      "q": "filter workers by city and experience",
+      "key": "finding-workers"
+    },
+    {
+      "lang": "en",
+      "q": "what should I put in my profile bio",
+      "key": "worker-profile"
+    },
+    {
+      "lang": "en",
+      "q": "do I pay through the app",
+      "key": "payments"
+    },
+    {
+      "lang": "en",
+      "q": "how do I create an admin account",
+      "key": "accounts-security"
+    },
+    {
+      "lang": "en",
+      "q": "change the app language to marathi",
+      "key": "language"
+    },
+    {
+      "lang": "hi",
+      "q": "बुकिंग कैसे करें",
+      "key": "how-booking-works"
+    },
+    {
+      "lang": "hi",
+      "q": "क्या मैं सिर्फ़ दो घंटे के लिए बुक कर सकता हूँ",
+      "key": "booking-types"
+    },
+    {
+      "lang": "hi",
+      "q": "कौन सा टाइम स्लॉट चुन सकते हैं",
+      "key": "time-slots"
+    },
+    {
+      "lang": "hi",
+      "q": "हाज़िरी कौन लगाता है",
+      "key": "attendance-who-marks"
+    },
+    {
+      "lang": "hi",
+      "q": "मालिक घर पर नहीं थे तो हाज़िरी कैसे लगेगी",
+      "key": "attendance-owner-absent"
+    },
+    {
+      "lang": "hi",
+      "q": "घंटे का पैसा कैसे गिना जाता है",
+      "key": "attendance-summary"
+    },
+    {
+      "lang": "hi",
+      "q": "मेरे रिव्यू कहाँ दिखेंगे",
+      "key": "reviews"
+    },
+    {
+      "lang": "hi",
+      "q": "शिकायत कैसे करें",
+      "key": "complaints"
+    },
+    {
+      "lang": "hi",
+      "q": "मेरा भरोसेमंद स्कोर कैसे बढ़ेगा",
+      "key": "reliability-score"
+    },
+    {
+      "lang": "hi",
+      "q": "बुकिंग रद्द कैसे करें",
+      "key": "cancellation"
+    },
+    {
+      "lang": "hi",
+      "q": "पैसे का भुगतान कैसे होता है",
+      "key": "payments"
+    },
+    {
+      "lang": "hi",
+      "q": "प्रोफ़ाइल में क्या लिखें",
+      "key": "worker-profile"
+    },
+    {
+      "lang": "hi",
+      "q": "भाषा कैसे बदलें",
+      "key": "language"
+    },
+    {
+      "lang": "mr",
+      "q": "बुकिंग कसे करायचे",
+      "key": "how-booking-works"
+    },
+    {
+      "lang": "mr",
+      "q": "तासावर बुकिंग करता येते का",
+      "key": "booking-types"
+    },
+    {
+      "lang": "mr",
+      "q": "कोणती वेळ निवडू शकतो",
+      "key": "time-slots"
+    },
+    {
+      "lang": "mr",
+      "q": "हजेरी कोण लावतो",
+      "key": "attendance-who-marks"
+    },
+    {
+      "lang": "mr",
+      "q": "मालक घरी नव्हते तर हजेरी कशी",
+      "key": "attendance-owner-absent"
+    },
+    {
+      "lang": "mr",
+      "q": "तक्रार कशी करायची",
+      "key": "complaints"
+    },
+    {
+      "lang": "mr",
+      "q": "विश्वासार्हता गुण कसा ठरतो",
+      "key": "reliability-score"
+    },
+    {
+      "lang": "mr",
+      "q": "बुकिंग रद्द करता येते का",
+      "key": "cancellation"
+    },
+    {
+      "lang": "mr",
+      "q": "पैसे कसे द्यायचे",
+      "key": "payments"
+    },
+    {
+      "lang": "mr",
+      "q": "भाषा कशी बदलायची",
+      "key": "language"
+    },
+    {
+      "lang": "hinglish",
+      "q": "malik ghar pe nahi the attendance kaise lagega",
+      "key": "attendance-owner-absent"
+    },
+    {
+      "lang": "hinglish",
+      "q": "booking cancel kaise kare",
+      "key": "cancellation"
+    },
+    {
+      "lang": "hinglish",
+      "q": "reliability score kaise badhta hai",
+      "key": "reliability-score"
+    },
+    {
+      "lang": "hinglish",
+      "q": "hourly booking ka paisa kitna lagega",
+      "key": "booking-types"
+    },
+    {
+      "lang": "hinglish",
+      "q": "complaint kaise file kare",
+      "key": "complaints"
+    },
+    {
+      "lang": "hinglish",
+      "q": "time slot kaise choose kare",
+      "key": "time-slots"
+    },
+    {
+      "lang": "en",
+      "q": "how is my maid's monthly salary calculated if she takes leave",
+      "key": "salary"
+    },
+    {
+      "lang": "en",
+      "q": "can I pay my cook online with UPI",
+      "key": "payments"
+    },
+    {
+      "lang": "hi",
+      "q": "छुट्टी लेने पर तनख़्वाह कितनी कटेगी",
+      "key": "salary"
+    },
+    {
+      "lang": "mr",
+      "q": "हजेरीवरून पगार कसा ठरतो",
+      "key": "salary"
+    }
+  ]
+}
