@@ -8,7 +8,7 @@
  *   npm run test:api
  *
  * Env: API_URL (default http://localhost:3000/api/v1), AI_SERVICE_URL, INTERNAL_SERVICE_TOKEN,
- *      ADMIN_EMAIL / ADMIN_PASSWORD (default admin@sahaai.local / Admin@12345)
+ *      ADMIN_EMAIL (default admin@sahaai.local) / ADMIN_PASSWORD (from .env; admin checks are skipped without it)
  *      RAZORPAY_KEY_SECRET / RAZORPAY_WEBHOOK_SECRET (read from .env): with Razorpay TEST keys the
  *      payment checks create real test orders and simulate the checkout/webhook by signing them
  *      exactly as Razorpay does. No money moves.
@@ -22,7 +22,7 @@ const AI = process.env.AI_SERVICE_URL || "http://localhost:4100";
 const INTERNAL = process.env.INTERNAL_SERVICE_TOKEN || "";
 const ADMIN = {
   email: process.env.ADMIN_EMAIL || "admin@sahaai.local",
-  password: process.env.ADMIN_PASSWORD || "Admin@12345",
+  password: process.env.ADMIN_PASSWORD || "",
 };
 
 const results = [];
@@ -86,7 +86,7 @@ async function main() {
   expectStatus("unknown route returns JSON 404", nf, 404, nf.json?.success === false);
 
   section("Auth");
-  const pw = "Passw0rd!";
+  const pw = `T${crypto.randomUUID()}!a1`; // throwaway accounts: random password every run
   const hhEmail = `hh.${run}@test.local`;
   const wkEmail = `wk.${run}@test.local`;
   const otherEmail = `hh2.${run}@test.local`;

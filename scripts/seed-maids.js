@@ -7,8 +7,16 @@ import {
   createWorkerProfile,
 } from "../src/models/worker-profile-model.js";
 
-// Every seeded account logs in with this password.
-const PASSWORD = "Maid@123";
+// Every seeded account logs in with SEED_MAID_PASSWORD from .env (never stored in the code).
+const requireEnv = (name) => {
+  const v = process.env[name];
+  if (!v) {
+    console.error(`Set ${name} in .env first (see .env.example). Demo passwords are never stored in the code.`);
+    process.exit(1);
+  }
+  return v;
+};
+const PASSWORD = requireEnv("SEED_MAID_PASSWORD");
 
 const MAIDS = [
   ["Sunita Devi", "Pune", "Kothrud", 8, 180, 4.7, 88, ["cleaning", "mopping", "utensils"], "Reliable and punctual, 8 years in apartments."],
@@ -49,7 +57,9 @@ for (const [i, [name, city, area, years, rate, rating, score, skills, bio]] of M
   const email = `${slug(name)}@sahaai.test`;
   const existing = await User.findOne({ email });
   if (existing) {
-    // Re-runs also refresh availability on already-seeded profiles
+    // Re-runs also refresh availability and reset the password to SEED_MAID_PASSWORD
+    existing.password = passwordHash;
+    await existing.save();
     await WorkerProfile.updateOne({ user_id: existing._id }, { availability: availabilityFor(i) });
     continue;
   }
@@ -80,5 +90,5 @@ for (const [i, [name, city, area, years, rate, rating, score, skills, bio]] of M
 }
 
 const total = await WorkerProfile.countDocuments({ service_type: "maid" });
-console.log(`Seeded ${created} new maid(s); ${total} maid profiles in DB. Password for all: ${PASSWORD}`);
+console.log(`Seeded ${created} new maid(s); ${total} maid profiles in DB. Password for all: SEED_MAID_PASSWORD from .env`);
 await mongoose.disconnect();
