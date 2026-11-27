@@ -37,7 +37,7 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-shell">
+    <div className="auth-shell auth-shell-centered">
       <div className="auth-visual">
         <div className="auth-visual-grid" aria-hidden="true" />
         <Link to="/" className="auth-visual-top">
@@ -155,8 +155,7 @@ export default function Login() {
             </motion.button>
           </form>
 
-          <div className="auth-divider">{t("login.divider")}</div>
-          <p style={{ fontSize: 12.5, color: "var(--ink-2)", textAlign: "center" }}>{t("auth.terms")}</p>
+          <p className="auth-terms">{t("auth.terms")}</p>
         </motion.div>
       </div>
     </div>

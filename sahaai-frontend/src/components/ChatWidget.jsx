@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Mic, MicOff, Send, Sparkles, Volume2, X } from "lucide-react";
+import { Mic, MicOff, Send, Sparkles, Volume2, X } from "lucide-react";
 import { api, BASE_URL, getAccessToken, refreshSession } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { useI18n } from "../i18n";
@@ -10,6 +10,9 @@ import { notifyWalletChanged } from "./WalletPanel";
 
 /** Fired when the assistant changed data (detail: tool names), so open screens can reload. */
 export const DATA_CHANGED_EVENT = "sahaai:data-changed";
+/** The navbar's Help button toggles the assistant; the widget reports open/closed back. */
+export const TOGGLE_CHAT_EVENT = "sahaai:toggle-chat";
+export const CHAT_STATE_EVENT = "sahaai:chat-state";
 
 const SUGGESTION_KEYS = {
   household: ["chat.suggest.h1", "chat.suggest.h2", "chat.suggest.h3"],
@@ -88,10 +91,26 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  // short note under the input when the mic heard nothing or failed (cleared on the next try)
+  const [micNote, setMicNote] = useState(null);
+  useEffect(() => {
+    if (!micNote) return undefined;
+    const id = setTimeout(() => setMicNote(null), 6000);
+    return () => clearTimeout(id);
+  }, [micNote]);
   // null = still checking; otherwise the backend's /ai/status payload
   const [status, setStatus] = useState(null);
   const endRef = useRef(null);
   const online = status?.online !== false; // optimistic while checking
+
+  useEffect(() => {
+    const toggle = () => setOpen((o) => !o);
+    window.addEventListener(TOGGLE_CHAT_EVENT, toggle);
+    return () => window.removeEventListener(TOGGLE_CHAT_EVENT, toggle);
+  }, []);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(CHAT_STATE_EVENT, { detail: { open } }));
+  }, [open]);
 
   // Re-check while the panel is open, so the widget recovers on its own once the
   // AI service comes up (previously one failed check disabled it until a reload).
@@ -180,6 +199,7 @@ export default function ChatWidget() {
 
   const startListening = () => {
     setListening(true);
+    setMicNote(null);
     let heard = false;
     stopListening.current = listen(speechLang, {
       onText: (text) => {
@@ -190,9 +210,12 @@ export default function ChatWidget() {
         setListening(false);
         if (!heard) voiceMode.current = false; // silence ends the voice conversation
       },
-      onError: () => {
+      onError: (kind) => {
         setListening(false);
         voiceMode.current = false;
+        setMicNote(
+          kind === "no-speech" ? t("chat.mic_no_speech") : kind === "not-allowed" ? t("chat.mic_denied") : t("chat.mic_failed"),
+        );
       },
     });
   };
@@ -317,13 +340,15 @@ export default function ChatWidget() {
                 <Send size={15} />
               </button>
             </form>
+            {micNote && (
+              <p className="chat-mic-note" role="status">
+                {micNote}
+              </p>
+            )}
           </motion.section>
         )}
       </AnimatePresence>
 
-      <button className="chat-fab" onClick={() => setOpen((o) => !o)} aria-label={open ? t("chat.close") : t("chat.open")}>
-        {open ? <X size={22} /> : <Bot size={22} />}
-      </button>
     </>
   );
 }

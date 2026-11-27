@@ -7,6 +7,7 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { aiServiceUrl } from "../utils/ai-client.js";
 import { authorizeRoles } from "../middlewares/auth-middleware.js";
 import { searchWorkerProfiles } from "../models/worker-profile-model.js";
+import { Interaction } from "../models/interaction-model.js";
 
 const router = Router();
 
@@ -77,7 +78,7 @@ router.post(
   }),
 );
 
-// GET /api/v1/ai/feed?limit=&serviceType=&city=  (household)
+// GET /api/v1/ai/feed?limit=&serviceType=&city=&fresh=1  (household; fresh = skip already-swiped workers)
 // Learned recommendations from the AI service. If it's down, fall back to the plain
 // reliability/rating ordering so the home screen never comes up empty.
 router.get(
@@ -87,7 +88,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const token = req.cookies?.accessToken || req.header("Authorization")?.replace("Bearer ", "");
     const url = new URL("/ai/feed", aiServiceUrl());
-    for (const k of ["limit", "serviceType", "city"]) {
+    for (const k of ["limit", "serviceType", "city", "fresh"]) {
       if (typeof req.query[k] === "string") url.searchParams.set(k, req.query[k]);
     }
     try {
@@ -106,11 +107,19 @@ router.get(
       city: typeof req.query.city === "string" ? req.query.city : undefined,
     });
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 30);
+    // swiped-left workers never come back; with fresh=1 already-swiped ones are skipped too
+    const swipes = await Interaction.find({ household_id: req.user.id, type: { $in: ["like", "dislike"] } })
+      .select("worker_id type")
+      .lean();
+    const hide = new Set(
+      swipes.filter((s) => s.type === "dislike" || req.query.fresh === "1").map((s) => String(s.worker_id)),
+    );
+    const pool = workers.filter((w) => !hide.has(String(w.user_id)));
     return res.status(200).json(
       new APIresponse(200, {
         request_id: null,
         model: "fallback",
-        items: workers.slice(0, limit).map((w) => ({ ...w, reasons: [], is_new: false })),
+        items: pool.slice(0, limit).map((w) => ({ ...w, reasons: [], is_new: false })),
       }),
     );
   }),

@@ -171,7 +171,7 @@ body {
     right: 10px;
     width: auto;
     top: calc(66px + env(safe-area-inset-top));
-    bottom: calc(140px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     height: auto;
   }
   body:has(.tabbar) .toast-stack {
@@ -310,5 +310,38 @@ body {
   }
   .tabbar-item {
     font-size: 10px;
+  }
+}
+
+/* ---------- login on phones: form centred, logo + language pinned to the top ---------- */
+.auth-terms {
+  margin-top: 22px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .auth-shell-centered {
+    position: relative;
+  }
+  .auth-shell-centered .auth-form-side {
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 96px 20px 48px;
+  }
+  .auth-shell-centered .auth-lang-row {
+    position: absolute;
+    top: max(20px, env(safe-area-inset-top));
+    left: 20px;
+    right: 20px;
+    margin: 0;
+  }
+  .auth-shell-centered .auth-form-wrap h1,
+  .auth-shell-centered .auth-form-sub {
+    text-align: center;
+  }
+  .auth-shell-centered .auth-form-wrap h1 {
+    font-size: 30px;
   }
 }

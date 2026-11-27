@@ -29,6 +29,8 @@ export interface HouseholdCtx {
   positive_workers: string[];
   completed_workers: string[];
   negative_workers: string[];
+  /** workers swiped left or right in the feed (only used to skip them) */
+  swiped_workers?: string[];
 }
 
 export interface WorkerView {

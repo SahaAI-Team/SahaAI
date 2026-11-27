@@ -82,6 +82,17 @@ export const suggestPayTerms = ({ scheduleType, frequency, hours, startTime, end
   };
 };
 
+/**
+ * The worker's own price for a pay type: their hourly rate, × visit length per visit,
+ * or the monthly equivalent. null when the worker has no rate (the household then makes an offer).
+ */
+export const listedRateFor = (schedule, payType) => {
+  const s = suggestPayTerms(schedule);
+  if (!s) return null;
+  if (payType === "monthly") return s.monthly_option ?? null;
+  return s.pay_type === payType ? s.pay_rate : null;
+};
+
 /** Validates pay terms sent by a client. Returns { terms } or { error }. */
 export const validatePayTerms = ({ payType, payRate, paidLeaves }, { scheduleType, frequency } = {}) => {
   if (!PAY_TYPES.includes(payType)) return { error: `payType must be one of: ${PAY_TYPES.join(", ")}` };

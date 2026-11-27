@@ -498,8 +498,16 @@ body {
   .avail-grid {
     grid-template-columns: 76px repeat(3, minmax(0, 1fr));
   }
-  .lang-switch-btn span {
-    display: none; /* icon only in the tight navbar; the menu still shows names */
+  /* keep the language name visible on phones, as an outlined pill, so it's easy to find */
+  .lang-switch .lang-switch-btn,
+  .navbar-right .lang-switch .lang-switch-btn {
+    width: auto;
+    height: 36px;
+    padding: 0 10px;
+    gap: 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 13px;
   }
   .for-you-row {
     grid-auto-columns: 82%;
@@ -515,4 +523,165 @@ body {
   50% {
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--marigold) 25%, transparent);
   }
+}
+
+/* ---------- "Recommended for you" swipe deck ---------- */
+.swipe-deck {
+  position: relative;
+  max-width: 380px;
+  margin: 0 auto;
+  min-height: 250px;
+  display: grid; /* all cards share one cell, stacked */
+}
+.swipe-card {
+  grid-area: 1 / 1;
+  align-self: start;
+  touch-action: pan-y; /* vertical page scroll still works over the card */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.swipe-card-top {
+  cursor: grab;
+}
+.swipe-card-top:active {
+  cursor: grabbing;
+}
+.swipe-card-behind {
+  pointer-events: none;
+  transform-origin: bottom center; /* peeks out below the top card */
+}
+.swipe-card .worker-card {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+.swipe-card-behind .worker-card {
+  box-shadow: none;
+}
+.swipe-stamp {
+  position: absolute;
+  top: 18px;
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 2.5px solid currentColor;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.35);
+}
+.swipe-stamp-like {
+  left: 16px;
+  color: var(--good);
+  transform: rotate(-12deg);
+}
+.swipe-stamp-nope {
+  right: 16px;
+  color: var(--bad);
+  transform: rotate(12deg);
+}
+.swipe-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 16px;
+}
+.swipe-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.swipe-btn-no {
+  border: 1.5px solid rgba(255, 90, 95, 0.55);
+  color: var(--bad);
+}
+.swipe-btn-yes {
+  border: 1.5px solid rgba(62, 207, 142, 0.55);
+  color: var(--good);
+}
+.swipe-btn-no:hover {
+  background: rgba(255, 90, 95, 0.12);
+}
+.swipe-btn-yes:hover {
+  background: rgba(62, 207, 142, 0.12);
+}
+.swipe-count {
+  min-width: 44px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.swipe-flash {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  translate: -50% 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.swipe-flash-like {
+  background: var(--good-dim);
+  color: var(--good);
+}
+.swipe-flash-dislike {
+  background: var(--bad-dim);
+  color: #ffb3b6;
+}
+.swipe-empty {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  padding: 20px;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  color: var(--ink-1);
+  font-size: 14px;
+}
+.swipe-empty .btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.swipe-loading {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid var(--line-strong);
+  border-top-color: var(--marigold);
+  animation: swipe-spin 0.7s linear infinite;
+}
+@keyframes swipe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* note under the chat input when the mic heard nothing / failed */
+.chat-mic-note {
+  margin: 0;
+  padding: 0 14px 10px;
+  font-size: 12.5px;
+  color: var(--wait);
 }

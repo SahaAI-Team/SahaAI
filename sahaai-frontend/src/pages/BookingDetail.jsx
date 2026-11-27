@@ -182,6 +182,9 @@ export default function BookingDetail() {
                 <dd style={{ textTransform: "none" }}>
                   {t(`pay.terms_${booking.pay_type}`, { amount: rupees(booking.pay_rate) })}
                   {booking.pay_type === "monthly" && <span className="slot-chip">{t("pay.leaves_chip", { n: booking.paid_leaves ?? 0 })}</span>}
+                  {booking.negotiated && (
+                    <span className="slot-chip nego-chip">{t("nego.chip", { amount: rupees(booking.listed_pay_rate) })}</span>
+                  )}
                 </dd>
               </div>
             )}
@@ -295,13 +298,27 @@ export default function BookingDetail() {
         </div>
       )}
       {booking.status === "pending" && isWorker && booking.pay_type && (
-        <div className="panel salary-offer">
-          <strong>{t("salary.offer_title")}</strong>
+        <div className={`panel salary-offer${booking.negotiated ? " salary-offer-nego" : ""}`}>
+          <strong>{booking.negotiated ? t("nego.worker_title") : t("salary.offer_title")}</strong>
           <span>
             {t(`pay.terms_${booking.pay_type}`, { amount: rupees(booking.pay_rate) })}
             {booking.pay_type === "monthly" ? ` · ${t("pay.leaves_chip", { n: booking.paid_leaves ?? 0 })}` : ""}
           </span>
-          <small>{t("salary.offer_hint")}</small>
+          {booking.negotiated && (
+            <span className="nego-yours">
+              {t("nego.your_price", {
+                amount: t(`pay.terms_${booking.pay_type}`, { amount: rupees(booking.listed_pay_rate) }),
+              })}
+            </span>
+          )}
+          <small>{booking.negotiated ? t("nego.worker_hint") : t("salary.offer_hint")}</small>
+        </div>
+      )}
+      {booking.status === "pending" && !isWorker && booking.negotiated && (
+        <div className="panel salary-offer salary-offer-nego">
+          <strong>{t("nego.waiting_title")}</strong>
+          <span>{t(`pay.terms_${booking.pay_type}`, { amount: rupees(booking.pay_rate) })}</span>
+          <small>{t("nego.waiting_hint", { name: booking.worker_name?.split(" ")[0] ?? "" })}</small>
         </div>
       )}
 

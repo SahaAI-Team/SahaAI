@@ -21,6 +21,7 @@ import { ModalShell } from "./ReviewModal";
 import PayTermsFields, { payTypesFor, suggestPay } from "./PayTermsFields";
 import Spinner from "./Spinner";
 import { notifyWalletChanged, useWallet } from "./WalletPanel";
+import { isStaleFailedPayment } from "../lib/session";
 
 const shiftMonth = (month, delta) => {
   const [y, m] = month.split("-").map(Number);
@@ -91,7 +92,10 @@ export default function SalaryPanel({ booking, role, workerHourlyRate }) {
 
   const isLive = useSalaryLive(load, { bookingId: booking.id });
 
-  const monthPayments = useMemo(() => payments.filter((p) => !salary || p.month === salary.month), [payments, salary]);
+  const monthPayments = useMemo(
+    () => payments.filter((p) => (!salary || p.month === salary.month) && !isStaleFailedPayment(p)),
+    [payments, salary],
+  );
 
   if (loading) {
     return (

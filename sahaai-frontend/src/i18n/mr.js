@@ -67,6 +67,7 @@ export default {
   "nav.reviews": "रिव्ह्यू",
   "nav.complaints_desk": "तक्रार डेस्क",
   "nav.logout": "लॉग आउट",
+  "nav.help": "मदत",
   "nav.menu": "मेनू",
   "nav.signed_out": "तुम्ही लॉग आउट झालात",
 
@@ -288,6 +289,26 @@ export default {
   "browse.empty_hint": "शोध थोडा वाढवा — दुसरे शहर किंवा जास्त दर.",
 
   "feed.title": "तुमच्यासाठी सुचवलेले",
+
+  "feed.swipe_hint": "सेव्ह करण्यासाठी उजवीकडे, वगळण्यासाठी डावीकडे स्वाइप करा. प्रत्येक स्वाइपमधून ते शिकते.",
+
+  "feed.interested": "आवडले",
+
+  "feed.not_interested": "आवडले नाही",
+
+  "feed.stamp_like": "सेव्ह",
+
+  "feed.stamp_nope": "वगळा",
+
+  "feed.saved": "सेव्ह झाले",
+
+  "feed.skipped": "वगळले",
+
+  "feed.all_seen": "सध्या तुम्ही सर्व सूचना पाहिल्या आहेत.",
+
+  "feed.check_again": "पुन्हा पहा",
+
+  "feed.loading": "सूचना लोड होत आहेत",
   "feed.sub_learned": "तुम्ही उघडलेल्या, बुक केलेल्या आणि रेटिंग दिलेल्या कामगारांवरून शिकते",
   "feed.sub_fallback": "सर्वोत्तम रेटिंगचे कामगार",
 
@@ -344,6 +365,9 @@ export default {
   "chat.mic": "बोलून विचारा",
   "chat.mic_stop": "ऐकणे थांबवा",
   "chat.listening": "ऐकत आहे… आता बोला",
+  "chat.mic_no_speech": "मला काही ऐकू आले नाही. माइक दाबून स्पष्ट बोला.",
+  "chat.mic_denied": "माइकची परवानगी बंद आहे. फोनच्या सेटिंगमध्ये SahaAI ला माइकची परवानगी द्या.",
+  "chat.mic_failed": "सध्या माइक काम करत नाही. कृपया तुमचा प्रश्न लिहा.",
   "chat.speaking": "बोलत आहे… थांबवण्यासाठी माइक दाबा",
   "chat.matches": "{n} कामगार सापडले — सर्वात योग्य आधी",
   "chat.status.connecting": "जोडत आहे…",
@@ -448,6 +472,25 @@ export default {
   "pay.paid_leaves": "महिन्याच्या पगारी रजा",
   "pay.suggested": "सुचवलेले: {amount}.",
   "pay.offer_title": "पगार",
+  "nego.worker_price": "{name} यांची किंमत",
+  "nego.no_price": "अजून किंमत ठरलेली नाही: तुमची ऑफर द्या",
+  "nego.negotiate": "रकमेवर वाटाघाटी करा",
+  "nego.your_offer": "तुमची ऑफर",
+  "nego.less_btn": "कमी ऑफर करा",
+  "nego.more_btn": "जास्त ऑफर करा",
+  "nego.less": "त्यांच्या किमतीपेक्षा {amount} कमी",
+  "nego.more": "त्यांच्या किमतीपेक्षा {amount} जास्त",
+  "nego.hint": "{name} यांनी ही रक्कम स्वीकारली पाहिजे. स्वीकारल्यास बुकिंग तुमच्या ऑफरवर निश्चित होईल; नाकारल्यास बुकिंग रद्द होईल आणि तुमचे डिपॉझिट परत मिळेल.",
+  "nego.use_price": "त्यांची किंमत वापरा ({amount})",
+  "nego.send_offer": "ऑफर पाठवा",
+  "nego.sent": "{amount} ची ऑफर पाठवली. {name} यांनी स्वीकारली तरच बुकिंग होईल.",
+  "nego.chip": "वाटाघाटी · त्यांची किंमत {amount}",
+  "nego.list_chip": "ऑफर {amount}",
+  "nego.worker_title": "घराकडून पगाराची ऑफर",
+  "nego.your_price": "तुमची किंमत: {amount}",
+  "nego.worker_hint": "घरमालक वेगळी रक्कम देत आहेत. या पगारावर बुकिंग निश्चित करण्यासाठी स्वीकारा, किंवा नाकारा.",
+  "nego.waiting_title": "तुमची ऑफर कामगाराच्या उत्तराची वाट पाहत आहे",
+  "nego.waiting_hint": "{name} यांनी स्वीकारल्यास बुकिंग याच रकमेवर निश्चित होईल. नाहीतर रद्द होईल आणि डिपॉझिट परत मिळेल.",
   "pay.no_rate_hint": "अजून रक्कम नाही — पगार नंतर बुकिंग पेजवरून ठरवता येईल.",
   "pay.enter_amount": "रक्कम टाका",
   "pay.closed": "पेमेंट विंडो बंद केली",

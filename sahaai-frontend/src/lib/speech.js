@@ -89,9 +89,19 @@ const WebRecognition =
   typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 export const canListen = () => native || Boolean(WebRecognition);
 
+const MAX_LISTEN_MS = 15000; // never leave the mic on forever
+// "Didn't understand" is the plugin's message for any other recogniser code (e.g. NO_SPEECH_DETECTED)
+const SILENCE = /no match|no speech|speech timeout|didn't understand/i;
+
+/** One recognition attempt. Rejects with the plugin's message. */
+const recogniseOnce = (stt, lang) =>
+  stt.start({ language: lang, maxResults: 1, partialResults: false, popup: false });
+
+
 function listenNative(lang, { onText, onEnd, onError }) {
   let stopped = false;
   let stt = null;
+  let cancelDeadline = () => {};
   (async () => {
     try {
       stt = (await sttModule()).SpeechRecognition;
@@ -101,20 +111,43 @@ function listenNative(lang, { onText, onEnd, onError }) {
       if (perm.speechRecognition !== "granted") perm = await stt.requestPermissions();
       if (perm.speechRecognition !== "granted") throw new Error("not-allowed");
       if (stopped) return;
-      // popup:false keeps the user inside our chat; resolves with the final result
-      const res = await stt.start({ language: lang, maxResults: 1, partialResults: false, popup: false });
-      const text = res?.matches?.[0];
-      if (text && !stopped) onText?.(text);
+      // a recogniser that never answers must not leave the mic button stuck on "listening"
+      const deadline = new Promise((resolve) => {
+        const id = setTimeout(() => {
+          stt?.stop().catch(() => {});
+          resolve(null);
+        }, MAX_LISTEN_MS);
+        cancelDeadline = () => clearTimeout(id);
+      });
+      const attempt = () => Promise.race([recogniseOnce(stt, lang), deadline]);
+      let res;
+      const t0 = Date.now();
+      try {
+        res = await attempt();
+      } catch (e) {
+        // Android quirk: starting a new session cancels the previous recogniser, and that stale
+        // "cancelled" error lands on the NEW request within a few ms. Starting again then works.
+        if (stopped || Date.now() - t0 > 800) throw e;
+        await new Promise((r) => setTimeout(r, 250));
+        if (stopped) return;
+        res = await attempt();
+      }
+      const text = res?.matches?.[0]?.trim();
+      if (stopped) return;
+      if (text) onText?.(text);
+      else onError?.("no-speech");
     } catch (e) {
+      if (stopped) return;
       const msg = String(e?.message || e);
-      // "No match" / "No speech input" just means silence: not an error worth showing
-      if (!/no match|no speech|client side/i.test(msg)) onError?.(msg);
+      onError?.(SILENCE.test(msg) ? "no-speech" : /not-allowed|permission/i.test(msg) ? "not-allowed" : msg);
     } finally {
+      cancelDeadline();
       onEnd?.();
     }
   })();
   return () => {
     stopped = true;
+    cancelDeadline();
     stt?.stop().catch(() => {});
   };
 }
@@ -125,7 +158,7 @@ function listenWeb(lang, { onText, onEnd, onError }) {
   r.interimResults = false;
   r.maxAlternatives = 1;
   r.onresult = (e) => onText?.(e.results[0][0].transcript);
-  r.onerror = (e) => (e.error === "no-speech" || e.error === "aborted" ? null : onError?.(e.error));
+  r.onerror = (e) => (e.error === "aborted" ? null : onError?.(e.error));
   r.onend = () => onEnd?.();
   r.start();
   return () => r.stop();

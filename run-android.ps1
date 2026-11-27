@@ -128,6 +128,8 @@ if (-not $devices.Count) {
   Warn "  $ApkCopy"
 } else {
   Step "Installing and opening SahaAI"
+  # the emulator's microphone hears silence unless it's connected to the laptop's mic
+  if ($devices -match "emulator-") { & $Adb emu avd hostmicon | Out-Null; Ok "emulator microphone connected to this laptop's mic" }
   & $Adb install -r $Apk | Out-Host
   & $Adb shell am start -n "$AppId/.MainActivity" | Out-Null
   Ok "SahaAI is open on the device"

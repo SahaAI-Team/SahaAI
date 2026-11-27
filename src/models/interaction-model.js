@@ -7,6 +7,7 @@ import mongoose from "mongoose";
  *  book       : sent a booking request          (logged by the booking controller)
  *  booking_accepted / complete / cancel / rejected : what happened next
  *  review     : left a rating (value = stars)
+ *  like / dislike : swiped a feed card right (interested) / left (not interested)
  * The AI service reads this collection to build features and training data.
  */
 export const INTERACTION_TYPES = [
@@ -18,6 +19,8 @@ export const INTERACTION_TYPES = [
   "cancel",
   "rejected",
   "review",
+  "like",
+  "dislike",
 ];
 export const INTERACTION_SOURCES = ["feed", "search", "chat", "profile", "other"];
 
