@@ -11,7 +11,8 @@ import { RECO_FEATURES, recoFeatures, withExploration, type Cooc, type Household
 
 const DAY = 86_400_000;
 /** Interaction types that mean "the household liked this worker". */
-const POSITIVE = new Set(["click", "book", "booking_accepted", "complete"]);
+// "like" = swiped right on a feed card; "dislike" (swiped left) counts as negative below
+const POSITIVE = new Set(["click", "like", "book", "booking_accepted", "complete"]);
 /** At most this many cards of one service type when the feed isn't filtered. */
 const MAX_PER_SERVICE = 4;
 
@@ -219,11 +220,13 @@ export class Recommender {
     const positive: string[] = [];
     const negative = new Set<string>();
     const completed = new Set<string>();
+    const swiped = new Set<string>();
     const rates: number[] = [];
     for (const e of events as any[]) {
       const w = String(e.worker_id);
       if (POSITIVE.has(e.type)) positive.push(w);
-      if (e.type === "cancel") negative.add(w);
+      if (e.type === "cancel" || e.type === "dislike") negative.add(w);
+      if (e.type === "like" || e.type === "dislike") swiped.add(w);
     }
     for (const b of bookings as any[]) {
       const w = String(b.worker_id);
@@ -255,10 +258,12 @@ export class Recommender {
       positive_workers: liked,
       completed_workers: [...completed],
       negative_workers: [...negative],
+      swiped_workers: [...swiped],
     };
   }
 
-  async feed(householdId: string, o: { limit?: number; serviceType?: string; city?: string } = {}): Promise<Feed> {
+  /** `fresh`: leave out workers the household already swiped (the swipe deck wants new cards). */
+  async feed(householdId: string, o: { limit?: number; serviceType?: string; city?: string; fresh?: boolean } = {}): Promise<Feed> {
     if (!mongoose.isValidObjectId(householdId)) throw new Error("invalid household id");
     const limit = Math.min(Math.max(o.limit ?? 10, 1), 30);
     const g = await this.globalStats();
@@ -266,7 +271,10 @@ export class Recommender {
     const ctx = await this.householdContext(householdId, byId);
     if (o.city) ctx.cities = [...new Set([o.city, ...ctx.cities])]; // an explicit city wins as context
     const pool = g.workers.filter(
-      (w) => (!o.serviceType || w.view.service === o.serviceType) && !ctx.negative_workers.includes(w.view.id),
+      (w) =>
+        (!o.serviceType || w.view.service === o.serviceType) &&
+        !ctx.negative_workers.includes(w.view.id) &&
+        !(o.fresh && ctx.swiped_workers?.includes(w.view.id)),
     );
     const model = this.o.models.get<{ model: GbdtSpec; explore_slots?: number }>("recommender");
     const usable = model && model.model.features.join() === RECO_FEATURES.join();

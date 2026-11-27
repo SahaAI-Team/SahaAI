@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -9,12 +10,14 @@ import {
   ShieldAlert,
   LogOut,
   Wallet,
+  Bot,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useI18n } from "../i18n";
 import { BrandTile, Wordmark } from "./BrandLogo";
-import { initials, cx } from "../lib/utils";
+import { cx } from "../lib/utils";
+import { CHAT_STATE_EVENT, TOGGLE_CHAT_EVENT } from "./ChatWidget";
 import { LanguageSwitch } from "./LanguagePicker";
 
 const HOUSEHOLD_LINKS = [
@@ -33,6 +36,32 @@ const WORKER_LINKS = [
 ];
 
 const ADMIN_LINKS = [{ to: "/app/admin/complaints", label: "nav.complaints_desk", icon: ShieldAlert }];
+
+/** Opens the SahaAI assistant (replaces the old floating button and the account initials). */
+function HelpButton() {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onState = (e) => setOpen(Boolean(e.detail?.open));
+    window.addEventListener(CHAT_STATE_EVENT, onState);
+    return () => window.removeEventListener(CHAT_STATE_EVENT, onState);
+  }, []);
+  return (
+    <motion.button
+      type="button"
+      whileTap={{ scale: 0.94 }}
+      className={cx("help-pill", open && "help-pill-active")}
+      onClick={() => window.dispatchEvent(new Event(TOGGLE_CHAT_EVENT))}
+      aria-label={t("chat.open")}
+      aria-expanded={open}
+    >
+      <span className="help-pill-icon">
+        <Bot size={16} strokeWidth={2.2} />
+      </span>
+      <span className="help-pill-text">{t("nav.help")}</span>
+    </motion.button>
+  );
+}
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -75,13 +104,7 @@ export default function Navbar() {
 
           <div className="navbar-right">
             <LanguageSwitch />
-            <div className="user-chip">
-              <span className="user-avatar">{initials(user?.full_name || "?")}</span>
-              <span className="user-chip-text">
-                <strong>{user?.full_name}</strong>
-                <span>{t(`role.${user?.role}`)}</span>
-              </span>
-            </div>
+            <HelpButton />
             <motion.button
               whileTap={{ scale: 0.92 }}
               className="btn btn-ghost"

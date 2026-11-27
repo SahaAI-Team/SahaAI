@@ -20,7 +20,8 @@ import { useToast } from "../../context/ToastContext";
 import { useI18n } from "../../i18n";
 import RatingStars from "../../components/RatingStars";
 import Spinner from "../../components/Spinner";
-import PayTermsFields, { payTypesFor, suggestPay } from "../../components/PayTermsFields";
+import { payTypesFor, suggestPay } from "../../components/PayTermsFields";
+import NegotiablePay, { listedFor, offeredFor } from "../../components/NegotiablePay";
 import { notifyWalletChanged } from "../../components/WalletPanel";
 import { topUpWallet } from "../../lib/razorpay";
 import { cx, formatTime, initials, minutesBetween, rupees, toInputDate, formatDate } from "../../lib/utils";
@@ -255,8 +256,8 @@ function BookModal({ worker, onClose, onBooked }) {
   });
   const [busy, setBusy] = useState([]);
   const [submitting, setSubmitting] = useState(false);
-  // Salary offer the worker sees before accepting (defaults to their hourly rate × visit length)
-  const [pay, setPay] = useState({ payType: "per_visit", payRate: "", paidLeaves: 2 });
+  // Salary: the worker's own price (hourly rate × visit length), unless the household negotiates
+  const [pay, setPay] = useState({ payType: "per_visit", paidLeaves: 2, negotiating: false, offer: "" });
 
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const pickSlot = (slot) =>
@@ -283,15 +284,12 @@ function BookModal({ worker, onClose, onBooked }) {
   });
   // keep the pay type valid when the schedule changes
   useEffect(() => {
-    if (!payTypes.includes(pay.payType)) setPay((p) => ({ ...p, payType: payTypes[0], payRate: "" }));
+    if (!payTypes.includes(pay.payType)) setPay((p) => ({ ...p, payType: payTypes[0], offer: "", negotiating: false }));
   }, [payTypes.join(","), pay.payType]); // eslint-disable-line react-hooks/exhaustive-deps
-  const payFallback =
-    pay.payType === "monthly"
-      ? paySuggestion.monthly
-      : pay.payType === "hourly"
-        ? paySuggestion.hourly
-        : paySuggestion.perVisit;
-  const offeredRate = pay.payRate !== "" ? Number(pay.payRate) : payFallback;
+  const listedRate = listedFor(paySuggestion, pay.payType);
+  const offeredRate = offeredFor(pay, listedRate);
+  const negotiated = listedRate == null ? Boolean(offeredRate) : offeredRate !== listedRate;
+  const firstName = worker.full_name?.split(" ")[0] ?? "";
 
   // The worker's taken slots on the chosen start date (no household details are exposed)
   useEffect(() => {
@@ -377,7 +375,11 @@ function BookModal({ worker, onClose, onBooked }) {
       }
       await api.post("/bookings", bookingBody());
       toast.success(
-        quote?.amount > 0 ? t("wallet.booked_with_deposit", { amount: rupees(quote.amount) }) : t("book.sent"),
+        negotiated
+          ? t("nego.sent", { name: firstName, amount: rupees(offeredRate) })
+          : quote?.amount > 0
+            ? t("wallet.booked_with_deposit", { amount: rupees(quote.amount) })
+            : t("book.sent"),
       );
       notifyWalletChanged();
       onBooked();
@@ -566,8 +568,7 @@ function BookModal({ worker, onClose, onBooked }) {
             <label className="field-label">
               <Wallet size={13} style={{ verticalAlign: "-2px" }} /> {t("pay.offer_title")}
             </label>
-            <PayTermsFields value={pay} onChange={setPay} types={payTypes} suggestion={paySuggestion} />
-            {!offeredRate && <span className="field-hint">{t("pay.no_rate_hint")}</span>}
+            <NegotiablePay value={pay} onChange={setPay} types={payTypes} suggestion={paySuggestion} workerName={firstName} />
           </div>
 
           {problems.length > 0 && (
@@ -611,12 +612,14 @@ function BookModal({ worker, onClose, onBooked }) {
             <button type="button" className="btn btn-outline" onClick={onClose}>
               {t("common.cancel")}
             </button>
-            <button type="submit" className="btn btn-primary" disabled={submitting || !endTime}>
+            <button type="submit" className="btn btn-primary" disabled={submitting || !endTime || !offeredRate}>
               {submitting
                 ? t("common.sending")
                 : shortfall > 0
                   ? t("wallet.add_and_book", { amount: rupees(shortfall) })
-                  : t("book.send")}
+                  : negotiated
+                    ? t("nego.send_offer")
+                    : t("book.send")}
             </button>
           </div>
         </form>

@@ -53,6 +53,7 @@ export const createApp = (deps: Deps) => {
       limit: Number(q.limit) || 10,
       ...(serviceType ? { serviceType } : {}),
       ...(q.city && q.city.length <= 80 ? { city: q.city } : {}),
+      fresh: q.fresh === "1",
     });
     res.json(feed);
   });

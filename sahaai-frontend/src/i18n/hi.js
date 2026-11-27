@@ -67,6 +67,7 @@ export default {
   "nav.reviews": "रिव्यू",
   "nav.complaints_desk": "शिकायत डेस्क",
   "nav.logout": "लॉग आउट",
+  "nav.help": "मदद",
   "nav.menu": "मेनू",
   "nav.signed_out": "आप लॉग आउट हो गए",
 
@@ -288,6 +289,26 @@ export default {
   "browse.empty_hint": "खोज थोड़ी बढ़ाएं — दूसरा शहर या ज़्यादा रेट।",
 
   "feed.title": "आपके लिए सुझाव",
+
+  "feed.swipe_hint": "सेव करने के लिए दाएँ, छोड़ने के लिए बाएँ स्वाइप करें। हर स्वाइप से यह सीखता है।",
+
+  "feed.interested": "पसंद है",
+
+  "feed.not_interested": "पसंद नहीं",
+
+  "feed.stamp_like": "सेव",
+
+  "feed.stamp_nope": "छोड़ें",
+
+  "feed.saved": "सेव हो गया",
+
+  "feed.skipped": "छोड़ दिया",
+
+  "feed.all_seen": "अभी के लिए आपने सारे सुझाव देख लिए।",
+
+  "feed.check_again": "फिर से देखें",
+
+  "feed.loading": "सुझाव लोड हो रहे हैं",
   "feed.sub_learned": "आप जिन वर्करों को खोलते, बुक करते और रेटिंग देते हैं, उनसे सीखता है",
   "feed.sub_fallback": "सबसे अच्छी रेटिंग वाले वर्कर",
 
@@ -344,6 +365,9 @@ export default {
   "chat.mic": "बोलकर पूछें",
   "chat.mic_stop": "सुनना बंद करें",
   "chat.listening": "सुन रहा हूँ… अब बोलिए",
+  "chat.mic_no_speech": "मुझे कुछ सुनाई नहीं दिया। माइक दबाकर साफ़ बोलिए।",
+  "chat.mic_denied": "माइक की अनुमति बंद है। फ़ोन की सेटिंग में SahaAI को माइक की अनुमति दें।",
+  "chat.mic_failed": "अभी माइक काम नहीं कर रहा। कृपया अपना सवाल लिखें।",
   "chat.speaking": "बोल रहा हूँ… रोकने के लिए माइक दबाएँ",
   "chat.matches": "{n} वर्कर मिले — सबसे सही पहले",
   "chat.status.connecting": "जुड़ रहा है…",
@@ -448,6 +472,25 @@ export default {
   "pay.paid_leaves": "महीने में पगार वाली छुट्टियां",
   "pay.suggested": "सुझाव: {amount}।",
   "pay.offer_title": "तनख़्वाह",
+  "nego.worker_price": "{name} की कीमत",
+  "nego.no_price": "अभी कीमत तय नहीं: अपना ऑफ़र दें",
+  "nego.negotiate": "रकम पर मोलभाव करें",
+  "nego.your_offer": "आपका ऑफ़र",
+  "nego.less_btn": "कम ऑफ़र करें",
+  "nego.more_btn": "ज़्यादा ऑफ़र करें",
+  "nego.less": "उनकी कीमत से {amount} कम",
+  "nego.more": "उनकी कीमत से {amount} ज़्यादा",
+  "nego.hint": "{name} को यह रकम मंज़ूर करनी होगी। मंज़ूर होने पर बुकिंग आपके ऑफ़र पर पक्की होगी; मना करने पर बुकिंग रद्द होगी और आपका डिपॉज़िट वापस मिलेगा।",
+  "nego.use_price": "उनकी कीमत लें ({amount})",
+  "nego.send_offer": "ऑफ़र भेजें",
+  "nego.sent": "{amount} का ऑफ़र भेजा गया। {name} के मानने पर ही बुकिंग होगी।",
+  "nego.chip": "मोलभाव · उनकी कीमत {amount}",
+  "nego.list_chip": "ऑफ़र {amount}",
+  "nego.worker_title": "घर की ओर से वेतन का ऑफ़र",
+  "nego.your_price": "आपकी कीमत: {amount}",
+  "nego.worker_hint": "घरवाले अलग रकम ऑफ़र कर रहे हैं। इस वेतन पर बुकिंग पक्की करने के लिए स्वीकार करें, या मना करें।",
+  "nego.waiting_title": "आपका ऑफ़र वर्कर के जवाब का इंतज़ार कर रहा है",
+  "nego.waiting_hint": "अगर {name} मानती हैं तो बुकिंग इसी रकम पर पक्की होगी। नहीं तो रद्द होगी और डिपॉज़िट वापस मिलेगा।",
   "pay.no_rate_hint": "अभी कोई रकम नहीं — तनख़्वाह बाद में बुकिंग पेज से तय कर सकते हैं।",
   "pay.enter_amount": "रकम डालें",
   "pay.closed": "भुगतान विंडो बंद की",

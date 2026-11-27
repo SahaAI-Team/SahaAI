@@ -48,6 +48,9 @@ const bookingSchema = new mongoose.Schema(
     pay_type: { type: String, enum: ["hourly", "per_visit", "monthly", null], default: null },
     pay_rate: { type: Number, default: null, min: 0 },
     paid_leaves: { type: Number, default: 0, min: 0, max: 10 },
+    // The worker's own price for this pay type when the request was made. If pay_rate differs,
+    // the household negotiated: the worker accepts (booked at pay_rate) or rejects the request.
+    listed_pay_rate: { type: Number, default: null },
     // When the booking was completed/cancelled: salary stops accruing after this day
     closed_at: { type: Date, default: null },
     // Booking deposit locked from the household's wallet (BOOKING_DEPOSIT_PERCENT of the first 30 days' salary).
@@ -107,6 +110,11 @@ bookingSchema.virtual("time_slot").get(function () {
   return this.start_time ? slotOf(this.start_time) : null;
 });
 
+// true when the household offered a different salary than the worker's own price
+bookingSchema.virtual("negotiated").get(function () {
+  return this.listed_pay_rate != null && this.pay_rate != null && Math.round(this.pay_rate) !== Math.round(this.listed_pay_rate);
+});
+
 // Conflict checks look up a worker's live bookings
 bookingSchema.index({ worker_id: 1, status: 1 });
 
@@ -141,6 +149,7 @@ const createBooking = async (householdId, booking) => {
     pay_type: payTerms?.pay_type ?? null,
     pay_rate: payTerms?.pay_rate ?? null,
     paid_leaves: payTerms?.paid_leaves ?? 0,
+    listed_pay_rate: payTerms?.listed_pay_rate ?? null,
     start_date: startDate,
     end_date: endDate || null,
     notes: notes || null,
@@ -196,7 +205,12 @@ const listLiveBookingsForWorker = async (workerId, statuses = ["pending", "accep
 const setPayTerms = async (id, terms) => {
   const doc = await Booking.findByIdAndUpdate(
     id,
-    { pay_type: terms.pay_type, pay_rate: terms.pay_rate, paid_leaves: terms.paid_leaves },
+    {
+      pay_type: terms.pay_type,
+      pay_rate: terms.pay_rate,
+      paid_leaves: terms.paid_leaves,
+      ...(terms.listed_pay_rate !== undefined ? { listed_pay_rate: terms.listed_pay_rate } : {}),
+    },
     { returnDocument: "after", runValidators: true },
   );
   return doc ? doc.toObject() : null;

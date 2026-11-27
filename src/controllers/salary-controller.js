@@ -3,7 +3,8 @@ import { APIresponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { listBookingsForHousehold, listBookingsForWorker, setPayTerms } from "../models/booking-model.js";
 import { Payment } from "../models/payment-model.js";
-import { resolvePayTerms, round2, validatePayTerms } from "../utils/salary.js";
+import { listedRateFor, resolvePayTerms, round2, validatePayTerms } from "../utils/salary.js";
+import { findWorkerProfileByUserId } from "../models/worker-profile-model.js";
 import { monthOf, todayIn } from "../utils/dates.js";
 import { getBookingForUser, parseMonth, refreshSalary, salaryFor, salaryMonthsOf } from "../services/salary-service.js";
 
@@ -45,7 +46,20 @@ const updatePayTerms = asyncHandler(async (req, res) => {
     frequency: booking.frequency,
   });
   if (error) throw new APIerror(400, error);
-  const updated = await setPayTerms(booking.id, terms);
+  // keep the worker's own price next to the offer, so they can see if it was negotiated
+  const profile = await findWorkerProfileByUserId(String(booking.worker_id));
+  const listed = listedRateFor(
+    {
+      scheduleType: booking.schedule_type,
+      frequency: booking.frequency,
+      hours: booking.hours,
+      startTime: booking.start_time,
+      endTime: booking.end_time,
+      hourlyRate: booking.hourly_rate ?? profile?.hourly_rate,
+    },
+    terms.pay_type,
+  );
+  const updated = await setPayTerms(booking.id, { ...terms, listed_pay_rate: listed });
   await refreshSalary(updated, monthOf(todayIn()), "pay_terms");
   return res.status(200).json(new APIresponse(200, updated, "Salary terms saved"));
 });

@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, Repeat, Star, ChevronRight } from "lucide-react";
+import { Calendar, Clock, Repeat, Star, ChevronRight, Handshake } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 import { useI18n } from "../i18n";
-import { formatDate, formatTime } from "../lib/utils";
+import { formatDate, formatTime, rupees } from "../lib/utils";
 
 /** `viewer` is "household" or "worker": decides which name is shown and the review hint. */
 export default function BookingCard({ booking, index = 0, viewer = "household" }) {
@@ -46,6 +46,11 @@ export default function BookingCard({ booking, index = 0, viewer = "household" }
           {booking.schedule_type === "hourly" && (
             <span>
               <Clock size={13} strokeWidth={2} /> {t("booking.hours_short", { n: booking.hours })}
+            </span>
+          )}
+          {booking.status === "pending" && booking.negotiated && (
+            <span style={{ color: "var(--marigold)" }}>
+              <Handshake size={13} strokeWidth={2} /> {t("nego.list_chip", { amount: rupees(booking.pay_rate) })}
             </span>
           )}
           {booking.status === "completed" && booking.reviewed === false && viewer === "household" && (

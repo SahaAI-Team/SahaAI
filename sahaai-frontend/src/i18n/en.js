@@ -70,6 +70,7 @@ export default {
   "nav.reviews": "Reviews",
   "nav.complaints_desk": "Complaints desk",
   "nav.logout": "Log out",
+  "nav.help": "Help",
   "nav.menu": "Menu",
   "nav.signed_out": "Signed out",
 
@@ -299,6 +300,26 @@ export default {
   "browse.empty_hint": "Try widening your search — a different city or a higher rate cap.",
 
   "feed.title": "Recommended for you",
+
+  "feed.swipe_hint": "Swipe right to save, left to skip. It learns from every swipe.",
+
+  "feed.interested": "Interested",
+
+  "feed.not_interested": "Not interested",
+
+  "feed.stamp_like": "SAVE",
+
+  "feed.stamp_nope": "SKIP",
+
+  "feed.saved": "Saved",
+
+  "feed.skipped": "Skipped",
+
+  "feed.all_seen": "You've seen all your recommendations for now.",
+
+  "feed.check_again": "Check again",
+
+  "feed.loading": "Loading recommendations",
   "feed.sub_learned": "Learns from the workers you open, book and rate",
   "feed.sub_fallback": "Top-rated workers",
 
@@ -357,6 +378,9 @@ export default {
   "chat.mic": "Speak your question",
   "chat.mic_stop": "Stop listening",
   "chat.listening": "Listening… speak now",
+  "chat.mic_no_speech": "I didn't hear anything. Tap the mic and speak clearly.",
+  "chat.mic_denied": "Microphone access is off. Allow it for SahaAI in your phone's settings.",
+  "chat.mic_failed": "The microphone isn't working right now. Please type your question.",
   "chat.speaking": "Speaking… tap the mic to stop",
   "chat.matches": "{n} matches — best fit first",
   "chat.status.connecting": "Connecting…",
@@ -462,6 +486,25 @@ export default {
   "pay.paid_leaves": "Paid leaves per month",
   "pay.suggested": "Suggested: {amount}.",
   "pay.offer_title": "Salary",
+  "nego.worker_price": "{name}'s price",
+  "nego.no_price": "No price set yet: make an offer",
+  "nego.negotiate": "Negotiate the amount",
+  "nego.your_offer": "Your offer",
+  "nego.less_btn": "Offer less",
+  "nego.more_btn": "Offer more",
+  "nego.less": "{amount} less than their price",
+  "nego.more": "{amount} more than their price",
+  "nego.hint": "{name} has to accept this amount. If they accept, the booking is confirmed at your offer; if they decline, it's rejected and your deposit comes back.",
+  "nego.use_price": "Use their price ({amount})",
+  "nego.send_offer": "Send offer",
+  "nego.sent": "Offer of {amount} sent. It's booked only if {name} accepts.",
+  "nego.chip": "Negotiated · their price {amount}",
+  "nego.list_chip": "Offer {amount}",
+  "nego.worker_title": "Salary offer from the household",
+  "nego.your_price": "Your price: {amount}",
+  "nego.worker_hint": "The household is offering a different amount. Accept to confirm the booking at this salary, or Reject to decline it.",
+  "nego.waiting_title": "Your offer is waiting for the worker",
+  "nego.waiting_hint": "If {name} accepts, the booking is confirmed at this amount. If not, it's rejected and your deposit is returned.",
   "pay.no_rate_hint": "No amount yet — you can set the salary later from the booking page.",
   "pay.enter_amount": "Enter an amount",
   "pay.closed": "Checkout closed",

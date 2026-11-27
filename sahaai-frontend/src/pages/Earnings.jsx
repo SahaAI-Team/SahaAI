@@ -11,6 +11,7 @@ import { cx, formatDateTime, getLocale, rupees } from "../lib/utils";
 import EmptyState from "../components/EmptyState";
 import WalletPanel from "../components/WalletPanel";
 import Spinner from "../components/Spinner";
+import { isStaleFailedPayment } from "../lib/session";
 
 const shiftMonth = (month, delta) => {
   const [y, m] = month.split("-").map(Number);
@@ -150,11 +151,11 @@ export default function Earnings() {
         </div>
       )}
 
-      {data.recent_payments.length > 0 && (
+      {data.recent_payments.filter((p) => !isStaleFailedPayment(p)).length > 0 && (
         <div className="card detail-card salary-payments" style={{ marginTop: 18 }}>
           <strong>{t("earn.recent_payments")}</strong>
           <ul>
-            {data.recent_payments.map((p) => (
+            {data.recent_payments.filter((p) => !isStaleFailedPayment(p)).map((p) => (
               <li key={p.id}>
                 <span className="pay-amount">{rupees(p.amount)}</span>
                 <span className="pay-meta">

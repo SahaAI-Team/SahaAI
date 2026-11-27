@@ -21,7 +21,7 @@ import {
   TIME_RE,
   validateWindow,
 } from "../utils/schedule.js";
-import { resolvePayTerms, suggestPayTerms, validatePayTerms } from "../utils/salary.js";
+import { listedRateFor, resolvePayTerms, suggestPayTerms, validatePayTerms } from "../utils/salary.js";
 import { Booking } from "../models/booking-model.js";
 import { ensureWallet, holdDeposit, quoteDeposit, settleDeposit, toRupees, InsufficientFunds } from "../services/wallet-service.js";
 
@@ -144,16 +144,29 @@ const createBookingRequest = asyncHandler(async (req, res) => {
       "That time is outside the worker's availability. Check the days and time slots on their profile.",
     );
   }
-  // Salary terms: what the household offers (the worker sees them before accepting).
-  // Without explicit terms, default to the worker's hourly rate × visit length per visit.
+  // Salary: the worker's own price (from their profile rate) unless the household negotiates.
+  // A different amount is an offer: the worker accepts it (booked at that amount) or rejects it.
+  const schedule = {
+    scheduleType: scheduleType || "one_time",
+    frequency,
+    hours: isHourly ? Number(hours) : null,
+    startTime,
+    endTime,
+    hourlyRate: workerProfile?.hourly_rate,
+  };
   let payTerms = null;
   if (payType !== undefined && payType !== null && payType !== "") {
+    const listed = listedRateFor(schedule, payType);
+    const offered = payRate === undefined || payRate === null || payRate === "" ? listed : payRate;
+    if (offered == null) {
+      throw new APIerror(400, "This worker hasn't set a price yet: enter the amount you'd like to offer");
+    }
     const { terms, error } = validatePayTerms(
-      { payType, payRate, paidLeaves },
+      { payType, payRate: offered, paidLeaves },
       { scheduleType: scheduleType || "one_time", frequency },
     );
     if (error) throw new APIerror(400, error);
-    payTerms = terms;
+    payTerms = { ...terms, listed_pay_rate: listed };
   } else {
     const suggested = suggestPayTerms({
       scheduleType: scheduleType || "one_time",
@@ -163,7 +176,9 @@ const createBookingRequest = asyncHandler(async (req, res) => {
       endTime,
       hourlyRate: workerProfile?.hourly_rate,
     });
-    if (suggested) payTerms = { pay_type: suggested.pay_type, pay_rate: suggested.pay_rate, paid_leaves: 0 };
+    if (suggested) {
+      payTerms = { pay_type: suggested.pay_type, pay_rate: suggested.pay_rate, paid_leaves: 0, listed_pay_rate: suggested.pay_rate };
+    }
   }
 
   const clash = (await listLiveBookingsForWorker(workerId, ["accepted"]))

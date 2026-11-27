@@ -9,7 +9,7 @@ const router = Router();
 
 // Only these come from the client; book/complete/cancel/review are logged server-side
 // where they actually happen, so they can't be faked from the browser.
-const CLIENT_TYPES = ["impression", "click"];
+const CLIENT_TYPES = ["impression", "click", "like", "dislike"];
 
 // POST /api/v1/events  { events: [{ workerId, type, source, position, requestId }] }  (household)
 router.post(

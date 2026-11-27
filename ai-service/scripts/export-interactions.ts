@@ -19,7 +19,7 @@ import { userLookup } from "../src/rag/mongoVectorStore.js";
 import { RECO_FEATURES, recoFeatures, type Cooc, type HouseholdCtx, type WorkerView } from "../src/recsys/features.js";
 
 const DAY = 86_400_000;
-const POSITIVE = new Set(["click", "book", "booking_accepted", "complete"]);
+const POSITIVE = new Set(["click", "like", "book", "booking_accepted", "complete"]);
 const config = loadConfig();
 await mongoose.connect(config.MONGODB_URI, { dbName: config.MONGODB_DB });
 
