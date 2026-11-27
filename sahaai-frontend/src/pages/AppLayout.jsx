@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
-import ChatWidget from "../components/ChatWidget";
+import ChatWidget, { DATA_CHANGED_EVENT } from "../components/ChatWidget";
 import ReviewPrompt from "../components/ReviewPrompt";
 
 export default function AppLayout() {
@@ -11,6 +11,16 @@ export default function AppLayout() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  // When the assistant changes something (files a complaint, books, pays…), reload the screen
+  // that's open so it shows the change. The chat itself sits outside and keeps its conversation.
+  const [refreshKey, setRefreshKey] = useState(0);
+  useEffect(() => {
+    const bump = () => setRefreshKey((k) => k + 1);
+    window.addEventListener(DATA_CHANGED_EVENT, bump);
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, bump);
+  }, []);
+
   return (
     <div className="app-shell">
       <Navbar />
@@ -21,7 +31,9 @@ export default function AppLayout() {
         transition={{ duration: 0.28, ease: "easeOut" }}
         className="app-main container"
       >
-        <Outlet />
+        <Fragment key={refreshKey}>
+          <Outlet />
+        </Fragment>
       </motion.main>
       <ReviewPrompt />
       <ChatWidget />
