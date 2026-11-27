@@ -6,7 +6,8 @@
  *                           so deposits, commission and payouts follow the real rules)
  *   npm run seed:demo
  *
- * Everyone logs in with password Demo@123. Re-running is safe: existing accounts are reused and
+ * Everyone logs in with the password in DEMO_PASSWORD (.env). Re-running is safe: existing accounts are reused
+ * (and their password reset to DEMO_PASSWORD) and
  * the booking scenarios only run once (they're skipped if the household already has bookings).
  * Env: API_URL (default http://localhost:3000/api/v1)
  */
@@ -20,7 +21,15 @@ import { applyEntry } from "../src/services/wallet-service.js";
 import { todayIn } from "../src/utils/dates.js";
 
 const API = process.env.API_URL || `http://localhost:${process.env.PORT || 3000}/api/v1`;
-const PASSWORD = "Demo@123";
+const requireEnv = (name) => {
+  const v = process.env[name];
+  if (!v) {
+    console.error(`Set ${name} in .env first (see .env.example). Demo passwords are never stored in the code.`);
+    process.exit(1);
+  }
+  return v;
+};
+const PASSWORD = requireEnv("DEMO_PASSWORD");
 const WALLET_CREDIT = 5000; // ₹ demo money in every household wallet
 
 const ALL_WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -96,6 +105,8 @@ async function ensureUser(name, email, role, phone, language, passwordHash) {
     user = await User.create({ full_name: name, email, phone, password: passwordHash, role, is_verified: true, preferred_language: language ?? "en" });
     return { user, created: true };
   }
+  user.password = passwordHash; // keeps demo logins in step with DEMO_PASSWORD
+  await user.save();
   return { user, created: false };
 }
 
@@ -226,7 +237,7 @@ for (const [household, label, fn] of SCENARIOS) {
 }
 
 console.log(`\nWorkers: ${Object.keys(W).length} (${newWorkers} new) · Households: ${Object.keys(H).length} (${newHouseholds} new, ₹${WALLET_CREDIT} demo credit each) · Scenarios run: ${ran}`);
-console.log(`Password for every demo account: ${PASSWORD}`);
+console.log("Password for every demo account: the DEMO_PASSWORD value in .env");
 console.log("Households:", Object.values(H).map((h) => h.email).join(", "));
 console.log("Workers:   ", Object.values(W).map((w) => w.email).join(", "));
 await mongoose.disconnect();

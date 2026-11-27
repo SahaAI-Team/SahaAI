@@ -140,5 +140,5 @@ foreach ($i in 1..30) {
 }
 if ($up) { Ok "backend is up" } else { Warn "backend didn't answer yet: check the 'SahaAI backend' window" }
 
-Write-Host "`nDemo login: aarav.mehta@home.sahaai.test / Demo@123  (household with Rs 5,000 in the wallet)" -ForegroundColor Cyan
+Write-Host "`nDemo login: aarav.mehta@home.sahaai.test with the DEMO_PASSWORD from .env  (household with Rs 5,000 in the wallet)" -ForegroundColor Cyan
 Write-Host "Phone and laptop must be on the same Wi-Fi. If Windows asks to allow Node.js on the network, click Allow.`n" -ForegroundColor Cyan

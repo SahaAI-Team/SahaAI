@@ -114,4 +114,4 @@ src/
 # 2. AI service                     cd ai-service && npm install && npm run setup:indexes && npm run seed:knowledge && npm run backfill:embeddings && npm run dev   -> :4100
 # 3. frontend                       cd sahaai-frontend && npm run dev   -> :5173
 ```
-Set `GROQ_API_KEY` in `ai-service/.env` to enable chat answers. `AI_SERVICE_URL` and `INTERNAL_SERVICE_TOKEN` in the backend `.env` must match the AI service. Sample maids: `npm run seed` (password `Maid@123`). See `ai-service/README.md`.
+Set `GROQ_API_KEY` in `ai-service/.env` to enable chat answers. `AI_SERVICE_URL` and `INTERNAL_SERVICE_TOKEN` in the backend `.env` must match the AI service. Sample maids: `npm run seed` (password: `SEED_MAID_PASSWORD` in `.env`). See `ai-service/README.md`.

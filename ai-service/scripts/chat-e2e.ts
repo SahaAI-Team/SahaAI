@@ -109,12 +109,13 @@ const chat = async (token: string, message: string, steps: Step[]) => {
 
 // a real household account
 const run = Date.now().toString(36);
+const testPassword = `T${crypto.randomUUID()}!a1`; // throwaway account: random password every run
 await api("POST", "/auth/register", {
   fullName: "Chat Tester",
   email: `chat.${run}@test.local`,
-  password: "Passw0rd!",
+  password: testPassword,
 });
-const hhLogin = (await api("POST", "/auth/login", { email: `chat.${run}@test.local`, password: "Passw0rd!" })).json.data;
+const hhLogin = (await api("POST", "/auth/login", { email: `chat.${run}@test.local`, password: testPassword })).json.data;
 const HH = hhLogin.accessToken;
 
 // Bookings need a deposit from the household's wallet: give the test household ₹5,000
@@ -256,7 +257,10 @@ check(
   r4.text,
 );
 
-const workerLogin = await api("POST", "/auth/login", { email: "sunita.devi@sahaai.test", password: "Maid@123" });
+// Sample maid from `npm run seed`; her password comes from SEED_MAID_PASSWORD (skipped if unset)
+const workerLogin = process.env.SEED_MAID_PASSWORD
+  ? await api("POST", "/auth/login", { email: "sunita.devi@sahaai.test", password: process.env.SEED_MAID_PASSWORD })
+  : { json: null };
 if (workerLogin.json?.data) {
   const r5 = await chat(workerLogin.json.data.accessToken, "book a cook for me", [
     () => call("create_booking", {}),

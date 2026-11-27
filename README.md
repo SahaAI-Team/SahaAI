@@ -60,8 +60,8 @@ Prerequisites: **Node.js 20+** (22 LTS recommended) and a **MongoDB** — either
 # 1. Backend API  (folder: "node template")
 npm install
 cp .env.example .env            # then edit MONGODB_URI and the secrets
-npm run seed                    # optional: 18 sample maids, password Maid@123
-npm run create-admin            # optional: admin@sahaai.local / Admin@12345
+npm run seed                    # optional: 18 sample maids, password = SEED_MAID_PASSWORD in .env
+npm run create-admin            # optional: admin@sahaai.local, password = ADMIN_PASSWORD in .env
 npm run dev                     # http://localhost:3000
 
 # 2. AI service  (new terminal)
