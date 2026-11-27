@@ -1,0 +1,788 @@
+/* ==========================================================================
+   Attendance calendar, hourly booking, review chip and AI assistant widget
+   ========================================================================== */
+
+.chip-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hourly-estimate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.hourly-estimate strong {
+  color: var(--marigold);
+  font-size: 15px;
+}
+
+.reviewed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--good);
+  padding: 0 4px;
+}
+
+/* ---------- attendance ---------- */
+
+.attendance-card {
+  width: 100%;
+}
+.attendance-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.attendance-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.attendance-sub {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-top: 4px;
+  max-width: 460px;
+  line-height: 1.5;
+}
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.month-nav span {
+  min-width: 128px;
+  text-align: center;
+}
+
+.att-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.att-stat {
+  flex: 1 1 96px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.att-stat strong {
+  font-size: 20px;
+  font-family: var(--display);
+}
+.att-stat span {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.att-stat-good strong { color: var(--good); }
+.att-stat-bad strong { color: var(--bad); }
+.att-stat-wait strong { color: var(--wait); }
+.att-stat-accent strong { color: var(--marigold); }
+
+.att-requests {
+  background: var(--wait-dim);
+  border: 1px solid var(--wait);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+.att-requests strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--wait);
+}
+.att-requests ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.att-requests button {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--ink-0);
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.att-requests button:hover {
+  border-color: var(--wait);
+}
+.att-requests em {
+  color: var(--ink-1);
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.att-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.att-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-bottom: 4px;
+}
+.att-day {
+  position: relative;
+  aspect-ratio: 1 / 0.82;
+  min-height: 40px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--line);
+  background: var(--bg-2);
+  color: var(--ink-0);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.att-day:hover:not(:disabled) {
+  border-color: var(--marigold);
+}
+.att-day:disabled {
+  opacity: 0.28;
+  cursor: default;
+  background: transparent;
+}
+.att-today {
+  box-shadow: 0 0 0 2px var(--bg-0), 0 0 0 3.5px var(--marigold);
+}
+.att-present {
+  background: var(--good-dim);
+  border-color: var(--good);
+}
+.att-absent {
+  background: var(--bad-dim);
+  border-color: var(--bad);
+}
+.att-requested {
+  background: var(--wait-dim);
+  border-color: var(--wait);
+}
+.att-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.att-day .att-dot {
+  position: absolute;
+  bottom: 5px;
+}
+.att-present .att-dot, .att-present-dot { color: var(--good); }
+.att-absent .att-dot, .att-absent-dot { color: var(--bad); }
+.att-requested .att-dot, .att-requested-dot { color: var(--wait); }
+
+.att-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.att-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.att-note {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.att-note span {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.att-note p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-0);
+}
+.att-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-1);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+/* ---------- AI assistant ---------- */
+
+.chat-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 150;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: var(--marigold);
+  color: var(--ink-inverse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.chat-fab:hover {
+  background: var(--marigold-hot);
+  transform: translateY(-2px);
+}
+
+.chat-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 88px;
+  z-index: 150;
+  width: min(390px, calc(100vw - 32px));
+  height: min(560px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-head > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chat-head strong {
+  font-size: 14px;
+}
+.chat-head small {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.chat-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink-inverse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-1);
+  line-height: 1.5;
+}
+.chat-empty p {
+  margin: 0 0 4px;
+}
+.chat-suggestion {
+  text-align: left;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-0);
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.chat-suggestion:hover:not(:disabled) {
+  border-color: var(--marigold);
+}
+.chat-suggestion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.chat-msg {
+  max-width: 86%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-msg-user {
+  align-self: flex-end;
+  background: var(--marigold);
+  color: var(--ink-inverse);
+  border-bottom-right-radius: 4px;
+}
+.chat-msg-bot {
+  align-self: flex-start;
+  background: var(--bg-3);
+  color: var(--ink-0);
+  border-bottom-left-radius: 4px;
+}
+.chat-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.chat-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  animation: chat-bounce 1s infinite ease-in-out;
+}
+.chat-typing i:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-bounce {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.chat-input {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink-0);
+  font: inherit;
+  font-size: 13.5px;
+  padding: 9px 14px;
+  outline: none;
+}
+.chat-input input:focus {
+  border-color: var(--marigold);
+}
+
+/* Worker recommendations inside the assistant */
+.reco {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+}
+.reco-count {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+.reco-card {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.reco-card:hover,
+.reco-card:focus-visible {
+  border-color: var(--marigold);
+  background: var(--bg-hover);
+  outline: none;
+}
+.reco-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+}
+.reco-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.reco-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.reco-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reco-verified {
+  margin-left: 0;
+}
+.reco-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--ink-1);
+}
+.reco-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.reco-skills span {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-3);
+  color: var(--ink-1);
+}
+.reco-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.reco-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.reco-foot .worker-rate {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+
+@media (max-width: 520px) {
+  .att-day {
+    min-height: 36px;
+    font-size: 12.5px;
+  }
+  .chat-fab {
+    right: 14px;
+    bottom: 14px;
+  }
+  .chat-panel {
+    right: 16px;
+    bottom: 78px;
+  }
+}
+
+/* ---------- salary & payments ---------- */
+
+.attendance-salary-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .attendance-salary-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.salary-card { width: 100%; }
+
+.salary-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: -8px 0 14px;
+}
+.salary-live > svg { color: var(--good); }
+.live-dot { animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+.salary-terms {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.salary-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.salary-flash {
+  border-color: var(--marigold);
+  box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.18);
+}
+.salary-hero-label,
+.salary-hero-side span {
+  display: block;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.salary-hero-amount {
+  display: block;
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--marigold);
+  font-variant-numeric: tabular-nums;
+}
+.salary-hero-sub { font-size: 12px; color: var(--ink-2); }
+.salary-hero-side { text-align: right; }
+.salary-hero-side strong { font-family: var(--display); font-size: 18px; font-variant-numeric: tabular-nums; }
+
+.salary-progress {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--bg-2);
+  overflow: hidden;
+  margin: 10px 0 16px;
+}
+.salary-progress i {
+  display: block;
+  height: 100%;
+  background: var(--marigold);
+  border-radius: inherit;
+  transition: width 0.5s ease;
+}
+
+.salary-lines { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.salary-lines > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ink-1);
+}
+.salary-lines dd { font-variant-numeric: tabular-nums; font-weight: 600; }
+.salary-lines .neg { color: var(--bad); }
+.salary-due {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+.salary-due dt, .salary-due dd { font-weight: 800; color: var(--ink-0, inherit); font-size: 15px; }
+
+.salary-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 48px;
+  margin: 14px 0 4px;
+  overflow-x: auto;
+}
+.salary-bar {
+  flex: 1 0 6px;
+  max-width: 14px;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--line-strong);
+}
+.sb-present { background: var(--good); }
+.sb-paid_leave { background: var(--good-dim); outline: 1px solid var(--good); }
+.sb-absent { background: var(--bad); }
+.sb-unmarked, .sb-awaiting_owner { background: var(--wait); opacity: 0.7; }
+.sb-upcoming { background: var(--line-strong); opacity: 0.6; }
+
+.salary-actions { margin-top: 16px; align-items: center; }
+.pay-test-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-pill);
+  padding: 3px 9px;
+}
+.salary-empty {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.salary-offer {
+  margin-top: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.salary-offer small { color: var(--ink-2); font-size: 12px; }
+
+.salary-payments { margin-top: 18px; font-size: 13px; }
+.salary-payments ul { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.salary-payments li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.pay-amount { font-weight: 800; font-variant-numeric: tabular-nums; }
+.pay-meta { color: var(--ink-2); font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+.pay-status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--bg-hover);
+  color: var(--ink-2);
+}
+.pay-paid { background: var(--good-dim); color: var(--good); }
+.pay-failed { background: var(--bad-dim); color: var(--bad); }
+.pay-created { background: var(--wait-dim); color: var(--wait); }
+
+.pay-terms { display: flex; flex-direction: column; gap: 10px; }
+.input-prefix { position: relative; }
+.input-prefix > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-2);
+  font-weight: 600;
+  pointer-events: none;
+}
+.input-prefix .input { padding-left: 28px; }
+
+/* earnings / payments page */
+.earnings-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.earn-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.earn-total {
+  background: var(--bg-1, var(--bg-2));
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.earn-total span { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); font-weight: 600; }
+.earn-total strong { font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.earn-total-accent strong { color: var(--marigold); font-size: 26px; }
+.earn-total-wait strong { color: var(--wait); }
+.earn-total-good strong { color: var(--good); }
+.earn-list { display: flex; flex-direction: column; gap: 10px; }
+.earn-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  flex-wrap: wrap;
+}
+.earn-row:hover { border-color: var(--line-strong); }
+.earn-row-main { display: flex; flex-direction: column; gap: 3px; flex: 1 1 220px; min-width: 0; }
+.earn-row-main span { font-size: 12.5px; color: var(--ink-2); }
+.earn-days { font-size: 12px; }
+.earn-row-nums { display: flex; gap: 18px; flex-wrap: wrap; }
+.earn-row-nums span { display: flex; flex-direction: column; align-items: flex-end; }
+.earn-row-nums em { font-style: normal; font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.earn-row-nums strong { font-variant-numeric: tabular-nums; }
+.earn-due strong { color: var(--wait); }
+.earn-arrow { color: var(--ink-2); }
+@media (max-width: 520px) {
+  .earn-row-nums span { align-items: flex-start; }
+  .earn-arrow { display: none; }
+  .salary-hero-side { text-align: left; }
+}

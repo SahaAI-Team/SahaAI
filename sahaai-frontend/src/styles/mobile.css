@@ -1,0 +1,314 @@
+/* ==========================================================================
+   Mobile layer — loaded last so it can refine the desktop styles.
+   - fixes that apply at every size (tabs, auth layout order)
+   - <= 880px: app-style shell (slim top bar + bottom tab bar)
+   - <= 600px: phone spacing, type scale and full-width actions
+   ========================================================================== */
+
+/* Nothing should ever make the page scroll sideways on a phone. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---------- segmented tabs (bookings filters) ---------- */
+
+.page-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.page-tabs::-webkit-scrollbar {
+  display: none;
+}
+.page-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+  /* keeps the z-index:-1 highlight pill inside the button (above the tab bar's
+     background) instead of slipping behind it, which made the active tab unreadable */
+  isolation: isolate;
+}
+
+/* ---------- auth pages: the side visual must stay hidden on small screens ----------
+   (the original @media rule came before .auth-visual {display:flex} and lost) */
+.auth-mobile-brand {
+  display: none;
+}
+@media (max-width: 900px) {
+  .auth-visual {
+    display: none;
+  }
+  .auth-mobile-brand {
+    display: flex;
+    margin-right: auto;
+  }
+  .auth-lang-row {
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .auth-form-side {
+    align-items: flex-start;
+    padding: 20px 20px 40px;
+  }
+  .password-toggle {
+    padding: 8px;
+    right: 5px;
+  }
+}
+
+/* ---------- bottom tab bar (hidden on desktop) ---------- */
+
+.tabbar {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  /* top bar: brand + language + avatar + logout; navigation moves to the bottom */
+  .navbar-inner {
+    padding: 0 16px;
+    height: 56px;
+    gap: 12px;
+  }
+  .nav-links,
+  .nav-links-open,
+  .hamburger {
+    display: none !important;
+  }
+  .navbar-right {
+    gap: 6px;
+  }
+  .user-chip {
+    padding: 3px;
+    border: none;
+  }
+  .navbar-right .btn-ghost {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 140;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(12, 12, 11, 0.9);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-top: 1px solid var(--line);
+  }
+  .tabbar-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 2px 2px;
+    color: var(--ink-2);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease;
+  }
+  .tabbar-item:active .tabbar-icon {
+    transform: scale(0.92);
+  }
+  .tabbar-icon {
+    position: relative;
+    isolation: isolate;
+    width: 56px;
+    height: 30px;
+    border-radius: var(--r-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease;
+  }
+  .tabbar-pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--r-pill);
+    background: rgba(255, 176, 32, 0.16);
+  }
+  .tabbar-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tabbar-item-active {
+    color: var(--ink-0);
+  }
+  .tabbar-item-active .tabbar-icon {
+    color: var(--marigold);
+  }
+
+  /* leave room for the tab bar */
+  .app-main {
+    padding-top: 22px;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+
+  /* floating assistant button + panel sit above the tab bar */
+  .app-shell .chat-fab {
+    right: 16px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+  }
+  .app-shell .chat-panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: calc(66px + env(safe-area-inset-top));
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    height: auto;
+  }
+  body:has(.tabbar) .toast-stack {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 600px) {
+  /* left/right only: .app-main is also a .container and owns its top/bottom padding */
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* browse filters: tidy 2-column grid instead of ragged wrapping */
+  .filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+  .filter-bar > .filter-bar-search,
+  .filter-bar > .select,
+  .filter-bar > .btn {
+    grid-column: 1 / -1;
+  }
+  .filter-bar .select,
+  .filter-bar .input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+  }
+  .filter-bar-search {
+    min-width: 0;
+  }
+  .filter-bar-search .input {
+    padding-left: 38px;
+  }
+  .filter-bar > .btn {
+    justify-content: center;
+    padding: 13px;
+  }
+
+  /* page titles */
+  .page-head {
+    gap: 14px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .page-head h1 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .page-head p {
+    font-size: 13.5px;
+  }
+  .page-tabs {
+    margin-bottom: 18px;
+  }
+  .page-tab {
+    padding: 8px 14px;
+  }
+
+  /* inputs: 16px stops iOS from zooming the page when a field is focused */
+  .input,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* landing */
+  .landing-nav-inner {
+    padding: 0 16px;
+    height: 60px;
+    gap: 8px;
+  }
+  .landing-nav-actions {
+    gap: 4px;
+  }
+  .landing-nav-actions .btn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .landing-nav-actions .btn-primary {
+    padding: 9px 14px;
+  }
+  .hero {
+    padding: 56px 16px 60px;
+  }
+  .hero-sub {
+    font-size: 15.5px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 28px;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .section {
+    padding: 56px 16px;
+  }
+  .steps-row {
+    grid-template-columns: 1fr;
+  }
+  .step-cell {
+    padding: 24px 20px;
+  }
+  .cta-band {
+    padding: 64px 16px;
+  }
+  .landing-footer {
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  /* auth */
+  .auth-form-wrap h1 {
+    font-size: 26px;
+  }
+  .auth-form-sub {
+    margin-bottom: 26px;
+  }
+}
+
+@media (max-width: 360px) {
+  .tabbar-icon {
+    width: 46px;
+  }
+  .tabbar-item {
+    font-size: 10px;
+  }
+}

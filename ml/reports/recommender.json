@@ -1,0 +1,99 @@
+{
+  "data": "SYNTHETIC marketplace simulation",
+  "n_impressions": 74730,
+  "n_train": 57270,
+  "n_test": 17460,
+  "booking_rate": 0.1436,
+  "split": "time-based: t < 23.0 days train, later test",
+  "features": [
+    "service_affinity",
+    "city_match",
+    "price_fit",
+    "rating",
+    "reliability",
+    "review_count_log",
+    "experience",
+    "popularity_log",
+    "taste_similarity",
+    "cf_score",
+    "booked_before",
+    "negative_history",
+    "is_new_worker",
+    "ctr_prior"
+  ],
+  "logged_feeds": {
+    "logging_policy (as shown)": {
+      "auc_book": 0.6654,
+      "ndcg10": 0.7293,
+      "mrr_book": 0.6405,
+      "sessions": 1631
+    },
+    "heuristic (reliability, rating)": {
+      "auc_book": 0.6482,
+      "ndcg10": 0.6603,
+      "mrr_book": 0.5453,
+      "sessions": 1631
+    },
+    "popularity": {
+      "auc_book": 0.6591,
+      "ndcg10": 0.6568,
+      "mrr_book": 0.5399,
+      "sessions": 1631
+    },
+    "logistic_regression": {
+      "auc_book": 0.7745,
+      "ndcg10": 0.7376,
+      "mrr_book": 0.664,
+      "sessions": 1631
+    },
+    "gbdt (shipped)": {
+      "auc_book": 0.7908,
+      "ndcg10": 0.7402,
+      "mrr_book": 0.6621,
+      "sessions": 1631
+    }
+  },
+  "feature_importance": {
+    "reliability": 0.2356,
+    "cf_score": 0.2037,
+    "service_affinity": 0.1759,
+    "city_match": 0.119,
+    "booked_before": 0.0733,
+    "price_fit": 0.0534,
+    "rating": 0.0375,
+    "taste_similarity": 0.0357,
+    "ctr_prior": 0.0331,
+    "popularity_log": 0.0201,
+    "review_count_log": 0.0093,
+    "negative_history": 0.0019,
+    "experience": 0.0015,
+    "is_new_worker": 0.0
+  },
+  "full_catalogue": {
+    "heuristic (reliability, rating)": {
+      "expected_bookings_top10": 1.8118,
+      "relevant_top10": 0.0537,
+      "new_worker_share": 0.2
+    },
+    "popularity": {
+      "expected_bookings_top10": 2.3697,
+      "relevant_top10": 0.076,
+      "new_worker_share": 0.2
+    },
+    "logistic_regression": {
+      "expected_bookings_top10": 4.2396,
+      "relevant_top10": 0.3277,
+      "new_worker_share": 0.135
+    },
+    "gbdt": {
+      "expected_bookings_top10": 4.4928,
+      "relevant_top10": 0.394,
+      "new_worker_share": 0.1613
+    },
+    "gbdt + exploration (shipped)": {
+      "expected_bookings_top10": 4.4211,
+      "relevant_top10": 0.3977,
+      "new_worker_share": 0.2357
+    }
+  }
+}

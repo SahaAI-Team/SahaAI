@@ -1,0 +1,9 @@
+@import "./styles/theme.css";
+@import "./styles/toast.css";
+@import "./styles/shell.css";
+@import "./styles/widgets.css";
+@import "./styles/auth.css";
+@import "./styles/features.css";
+@import "./styles/i18n-app.css";
+@import "./styles/wallet.css";
+@import "./styles/mobile.css";

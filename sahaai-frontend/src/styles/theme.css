@@ -1,0 +1,414 @@
+/* ==========================================================================
+   SahaAI design tokens
+   Black-first, Uber/Urban-Company-inflected system. One accent, used sparingly.
+   ========================================================================== */
+
+:root {
+  /* surfaces */
+  --bg-0: #000000;
+  --bg-1: #111110;
+  --bg-2: #1a1a18;
+  --bg-3: #242422;
+  --bg-hover: #2c2c29;
+
+  /* borders */
+  --line: #2a2a27;
+  --line-strong: #3d3d38;
+
+  /* text */
+  --ink-0: #f6f5f1;
+  --ink-1: #b3b1a8;
+  --ink-2: #7a7871;
+  --ink-inverse: #0c0b08;
+
+  /* accent — marigold, one job: call to action / momentum */
+  --marigold: #ffb020;
+  --marigold-hot: #ffc555;
+  --marigold-deep: #cc8c14;
+
+  /* status */
+  --good: #3ecf8e;
+  --good-dim: #1f3d30;
+  --bad: #ff5a5f;
+  --bad-dim: #3d2224;
+  --wait: #e8c15c;
+  --wait-dim: #3a3320;
+
+  /* type */
+  /* Noto Sans Devanagari renders Hindi/Marathi; Latin glyphs still come from Archivo/Inter */
+  --display: "Archivo", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+
+  /* geometry */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--ink-0);
+}
+
+body {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  margin: 0;
+  color: var(--ink-0);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--body);
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: var(--marigold);
+  color: var(--ink-inverse);
+}
+
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-0);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   Layout helpers
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 13px 24px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--marigold);
+  color: var(--ink-inverse);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--marigold-hot);
+}
+
+.btn-light {
+  background: var(--ink-0);
+  color: var(--ink-inverse);
+}
+.btn-light:hover:not(:disabled) {
+  background: #fff;
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink-0);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--ink-0);
+  background: var(--bg-2);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-1);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--ink-0);
+  background: var(--bg-2);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--bad-dim);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Forms
+   ========================================================================== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1.5px solid var(--line);
+  color: var(--ink-0);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  font-size: 15px;
+  font-family: var(--body);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-2);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--marigold);
+  background: var(--bg-3);
+}
+
+.input-error {
+  border-color: var(--bad);
+}
+
+.field-hint {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.field-error {
+  font-size: 12.5px;
+  color: var(--bad);
+}
+
+select.select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-1) 50%),
+    linear-gradient(135deg, var(--ink-1) 50%, transparent 50%);
+  background-position: calc(100% - 20px) center, calc(100% - 15px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ==========================================================================
+   Cards / surfaces
+   ========================================================================== */
+
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.panel {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+/* ==========================================================================
+   Badges / status pills
+   ========================================================================== */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-pending {
+  background: var(--wait-dim);
+  color: var(--wait);
+}
+.badge-accepted {
+  background: var(--good-dim);
+  color: var(--good);
+}
+.badge-completed {
+  background: #1f2b3d;
+  color: #79aeff;
+}
+.badge-rejected,
+.badge-cancelled {
+  background: var(--bad-dim);
+  color: var(--bad);
+}
+.badge-neutral {
+  background: var(--bg-3);
+  color: var(--ink-1);
+}
+
+/* ==========================================================================
+   Misc utility
+   ========================================================================== */
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: none;
+  width: 100%;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-2) 0%, var(--bg-3) 50%, var(--bg-2) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--r-md);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

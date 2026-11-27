@@ -1,0 +1,96 @@
+# SahaAI — load-balanced stack, 100% free components.
+#
+#   docker compose --env-file .env up --build -d          # 2 × API, 2 × AI service
+#   docker compose --env-file .env up -d --scale api=4    # scale out (then: docker compose restart lb)
+#   open http://localhost:8080
+#
+# MongoDB stays on MongoDB Atlas (free M0 cluster) via MONGODB_URI.
+# No Atlas / offline? `--profile local-db` starts a local MongoDB and you set
+#   MONGODB_URI=mongodb://mongo:27017  (vector search then uses the built-in fallback).
+
+name: sahaai
+
+x-ai-env: &ai-env
+  PORT: 4100
+  MONGODB_URI: ${MONGODB_URI:?set MONGODB_URI in deploy/.env}
+  MONGODB_DB: ${MONGODB_DB:-sahaai}
+  # Shared by every replica: chat sessions, rate limits and reliability events
+  REDIS_URL: redis://redis:6379
+  ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?}
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?}
+  # AI tools call the main API through the load balancer, as the user
+  GATEWAY_BASE_URL: http://lb
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+  RAG_MODE: ${RAG_MODE:-hybrid}
+
+services:
+  lb:
+    build:
+      context: ..
+      dockerfile: deploy/nginx/Dockerfile
+    ports:
+      - "${PUBLIC_PORT:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
+      ai: { condition: service_started } # nginx resolves the `ai` replicas at startup
+    restart: unless-stopped
+
+  api:
+    build: ..
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:?set MONGODB_URI in deploy/.env}
+      MONGODB_DB: ${MONGODB_DB:-sahaai}
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?}
+      ACCESS_TOKEN_EXPIRY: ${ACCESS_TOKEN_EXPIRY:-1d}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?}
+      REFRESH_TOKEN_EXPIRY: ${REFRESH_TOKEN_EXPIRY:-10d}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?}
+      # through nginx's internal port, so calls to the AI service are balanced too
+      AI_SERVICE_URL: http://lb:8081
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,https://localhost,capacitor://localhost}
+      # Payments (Razorpay test keys are free) + salary
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      # Several API replicas: forward live salary updates between them via MongoDB change
+      # streams (Atlas replica set). Falls back to per-replica events + 30 s polling if unsupported.
+      LIVE_CHANGE_STREAMS: ${LIVE_CHANGE_STREAMS:-true}
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+    restart: unless-stopped
+
+  ai:
+    build: ../ai-service
+    environment: *ai-env
+    volumes:
+      - hf-cache:/app/node_modules/@huggingface/transformers/.cache # embedding model, downloaded once
+      - ../ai-service/models:/app/models:ro # retrain -> copy JSON here -> hot-reloaded
+    depends_on:
+      redis: { condition: service_healthy }
+    deploy:
+      replicas: ${AI_REPLICAS:-2}
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    profiles: ["local-db"]
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
+  mongo-data:
