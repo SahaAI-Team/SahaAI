@@ -1,24 +1,198 @@
-# SahaAI — AI-powered household workforce platform
+# SahaAI — AI-Powered Household Workforce Platform
 
-> ## 🚀 SahaAI v2
-> Android app + installable web app · English / हिंदी / मराठी · hybrid BM25 + vector RAG · booking time slots ·
-> trust & safety ML · learned "Recommended for you" feed · nginx load balancer — all on free services.
-> **See [UPGRADE_REPORT.md](UPGRADE_REPORT.md)** for the architecture, results and how to run each part.
+**Find, book, pay and trust domestic help — in English, हिंदी and मराठी. Swipe to discover, talk to book, and let AI keep everyone honest.**
 
+![Status](https://img.shields.io/badge/Status-Active-success)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20PWA%20%7C%20Web-F2C331?style=for-the-badge)
+![Frontend](https://img.shields.io/badge/Frontend-React%2018-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Backend](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-3C873A?style=for-the-badge&logo=node.js&logoColor=white)
+![AI Service](https://img.shields.io/badge/AI%20Service-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![LLM](https://img.shields.io/badge/LLM-Groq%20(gpt--oss--120b)-orange)
+![RAG](https://img.shields.io/badge/AI-Hybrid%20RAG%20(BM25%20%2B%20MiniLM%20%2B%20RRF)-purple)
+![ML](https://img.shields.io/badge/ML-GBDT%20Ranker%20%2B%20Fake--Review%20Detector-red)
+![Agent](https://img.shields.io/badge/AI-Tool--Calling%20Agent-yellow)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Android](https://img.shields.io/badge/App-Capacitor%20Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20HI%20%7C%20MR-blueviolet)
+![Payments](https://img.shields.io/badge/Payments-Razorpay%20(test%20mode)-0C2451)
 
-SahaAI connects households with domestic workers (maids, cooks, babysitters, caregivers, drivers).
-Households find and book workers, track attendance, leave reviews and file complaints; workers
-manage their profile and bookings. An AI assistant answers questions about the platform (RAG over
-an FAQ knowledge base), recommends workers by semantic search, and can act on the user's behalf
-(book, check attendance, review) with the user's own permissions.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app/02-find-help-swipe.png" width="190"><br><sub><b>Swipe to discover</b></sub></td>
+    <td align="center"><img src="docs/screenshots/app/13-chat-booking-preview.png" width="190"><br><sub><b>Talk to book</b></sub></td>
+    <td align="center"><img src="docs/screenshots/app/06-booking-negotiate.png" width="190"><br><sub><b>Negotiate the price</b></sub></td>
+    <td align="center"><img src="docs/screenshots/app/14-hindi-home.png" width="190"><br><sub><b>In your language</b></sub></td>
+  </tr>
+</table>
+
+---
+
+## What is SahaAI?
+
+SahaAI connects **households** with **domestic workers** — maids, cooks, babysitters, caregivers and drivers — and takes care of everything that usually goes wrong *after* the first phone call: agreeing a fair price, tracking attendance, paying salary, and knowing whether a review can be trusted.
+
+- 🏠 **Households** discover workers through a learned, swipe-based feed, book with a deposit, mark attendance, pay from a wallet, and review.
+- 👷 **Workers** set their own price, accept or decline requests (including counter-offers), see earnings update live, and withdraw to UPI.
+- 🛡️ **Admins** get an AI-triaged complaints desk instead of a pile of unread text.
+- 🤖 **An AI assistant** inside the app answers questions *and* actually does things — books, files complaints, checks the wallet — in three languages, by text or by voice.
+
+> **Hiring help shouldn't depend on who you know, how well you read English, or whether you trust a stranger's five-star review.**
+
+---
+
+## The Problem We're Solving
+
+Millions of Indian households depend on domestic help, and most of it still runs on word of mouth, cash and memory:
+
+| What happens today | What goes wrong |
+|---|---|
+| A neighbour recommends "someone good" | No way to compare, verify, or find a worker outside your circle |
+| Price is agreed over the phone | Disputes later — *"we agreed ₹6,000"* / *"no, ₹7,000"* |
+| Attendance is remembered, or scribbled in a notebook | Arguments over leave days and how much salary is due |
+| Salary is paid in cash | No record, no proof, no way to pay a worker who isn't home |
+| Reviews on open platforms | Easy to fake, easy to buy, easy to use for revenge |
+| Apps are in English | The worker — the person most affected — often can't read them |
+
+**SahaAI's answer, in one flow:**
+
+```
+Swipe → Book (price from the worker, negotiable) → Attendance marked daily →
+Salary calculated live → Paid from wallet → Honest review → Trust score → Better recommendations
+```
+
+**Example — a generic job board:**
+> *Search "maid Pune" → get a list sorted by whoever paid to be on top.*
+
+**SahaAI:**
+> *"You usually book morning cooks around ₹200/hr in Pune. Here are three workers like the ones you've liked — and one new, well-reviewed cook who deserves a chance."*
+
+And when you say, in Marathi, *"सुनीता देवी उद्या सकाळी बुक कर"*, the assistant finds her, reads back the price and deposit, and books only after you say **होय**.
+
+---
+
+## The Core Idea: A Closed Trust Loop
+
+```mermaid
+flowchart LR
+    A[Swipe feed<br/>learned ranker] --> B[Book<br/>worker's price + negotiation]
+    B --> C[Attendance<br/>marked by the owner]
+    C --> D[Salary<br/>calculated live]
+    D --> E[Pay<br/>wallet / UPI / cash]
+    E --> F[Review & complaints<br/>AI-analysed]
+    F --> G[Reliability score<br/>fake reviews removed]
+    G --> A
+```
+
+Every step produces data that makes the next step fairer: swipes and bookings train the recommender, reviews and complaints feed the reliability score, and the reliability score decides who rises in the feed. That loop — not "it uses an LLM" — is what makes SahaAI more than a chatbot on a directory.
+
+---
+
+## Features
+
+### 🔎 Discover and Book — a Swipe Feed That Learns
+- One worker card at a time. **Swipe right** = interested (saved as a *like*), **swipe left** = not interested (never shown again)
+- A **GBDT ranker** predicts *P(this household books this worker)* from **14 features**: rating, reliability, price fit, city match, service affinity, **taste similarity** (embeddings), **collaborative filtering** ("households that liked X also liked Y"), and more
+- **Exploration slots** always reserve spots for brand-new workers, so newcomers aren't buried
+- Every card says **why** it's shown — *"In your city"*, *"Like workers you chose"*
+- Each swipe is logged and used for the next batch, which skips workers you've already seen
+- Falls back to a transparent weighted formula, then to top-rated workers, if the model or service is unavailable
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/app/01-login.png" width="155"><br><sub>Login</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/02-find-help-swipe.png" width="155"><br><sub>Swipe feed</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/03-swipe-right-save.png" width="155"><br><sub>Swipe right = save</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/04-worker-profile.png" width="155"><br><sub>Worker profile</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/05-booking-price.png" width="155"><br><sub>Book at the worker's price</sub></td>
+  </tr>
+</table>
+
+### 🤝 Fair Pricing and Negotiation
+- The **worker sets the price** on their profile; the booking form shows it, read-only
+- The household can **negotiate**: − / + controls show *"₹40 less than their price"* and the deposit updates live
+- A counter-offer is a **request the worker must accept**: accepted → booked at the agreed amount; declined → rejected and the **deposit returns to the wallet**
+- Once accepted, the salary is fixed, so a worker can never be paid less than agreed
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/app/06-booking-negotiate.png" width="190"><br><sub>Make an offer</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/16-household-offer-waiting.png" width="190"><br><sub>Waiting for the worker</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/17-worker-requests.png" width="190"><br><sub>Worker sees the offer</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/18-worker-offer.png" width="190"><br><sub>Accept or decline</sub></td>
+  </tr>
+</table>
+
+### 💬 An AI Assistant That Actually Does Things — in Three Languages
+- A **tool-calling agent** (Groq `gpt-oss-120b` via LangChain) with **19 tools**: find workers, preview/create bookings, attendance, salary, wallet, reviews, complaints, withdrawals…
+- **Two-step confirmation** for anything involving money or a booking: the assistant *previews* ("₹160 deposit, Rekha, tomorrow 7–11 am. Shall I confirm?") and only acts on a **"yes" in your next message**
+- The confirm tools take **no arguments** — they execute exactly what was previewed, so the model can't change the amount between preview and yes
+- **How-it-works questions** are answered from SahaAI's own documents via hybrid **RAG**, not from the model's imagination
+- A built-in **lie detector** replaces any reply that claims *"I've booked it"* when no tool actually succeeded; the page behind the chat **refreshes itself** after the assistant changes something
+- The whole interface in **English, हिंदी and मराठी** (**547 strings** each, enforced by a build-time check); the assistant replies in the language and script you used, including **Hinglish**
+- **Speak to it, hear the answer**: Android's own speech recognition and text-to-speech (free, no API key); the Web Speech API in a browser
+- **Name matching across scripts**: *"सुनीता देवी"* is transliterated and fuzzy-matched to *Sunita Devi*
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/app/12-chat-rag.png" width="190"><br><sub>Answers from our own docs (RAG)</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/13-chat-booking-preview.png" width="190"><br><sub>Preview first, confirm after</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/14-hindi-home.png" width="190"><br><sub>App in Hindi</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/15-chat-hindi.png" width="190"><br><sub>Chat in Hindi</sub></td>
+  </tr>
+</table>
+
+### 📅 Attendance, Live Salary, Wallet and Payments
+- Only the **owner marks attendance**; if the owner wasn't home, the worker can **request** a day with a note, and the owner approves or rejects it
+- Salary is **calculated live from attendance**: per visit, per hour, or monthly with **paid leaves** and day-by-day deductions — pushed to both sides instantly (Server-Sent Events), rolling over at Indian midnight (`Asia/Kolkata`)
+- A **wallet** for every user. Households add money (**Razorpay** test mode); a **20% deposit** is locked when a booking is requested and returned if the worker declines or the booking ends
+- Pay salary from the wallet, by UPI/card, or **record cash**; payments are verified by signature and webhook
+- Workers see **live earnings**, set a **UPI/bank payout account**, and withdraw — with optional auto-payout
+- Failed or abandoned checkout attempts only show in the session they happened in, so the screen never fills with stale errors
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/app/07-bookings.png" width="190"><br><sub>My bookings</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/08-booking-detail.png" width="190"><br><sub>Booking detail</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/09-salary-attendance.png" width="190"><br><sub>Live salary & attendance</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/10-wallet-payments.png" width="190"><br><sub>Wallet & payments</sub></td>
+  </tr>
+</table>
+
+### 🛡️ Trust & Safety, and Built for Workers Too
+- **Complaints** can be filed by tapping, or just by telling the assistant — it appears in the Complaints tab immediately
+- Every review and complaint is read by an **NLP pipeline** — category, sentiment and **severity** — using a trained text classifier, with the LLM giving a second opinion (and a short summary) when the model is unsure or the case is serious
+- A **fake-review detector** (GBDT, 12 behavioural features: account age, review bursts, copied text, time-to-review, one household dominating a worker's reviews…) flags suspicious reviews with human-readable reasons
+- A **reliability score (0–100)** blends rating (60%) with conduct (40%), weights the *worst* incident so one serious problem isn't averaged away, and ignores flagged fake reviews
+- Admins get a **triaged desk**: urgent safety and theft cases first, with the AI's reasoning
+- Workers have their own app: requests (with counter-offers marked), live earnings, payout account, and a profile with service, rate and availability
+
+<table>
+  <tr>
+    <td align="center" valign="top"><img src="docs/screenshots/app/11-complaints.png" width="190"><br><sub>Household complaints</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/21-admin-complaints.png" width="190"><br><sub>Admin desk, AI-triaged</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/19-worker-earnings.png" width="190"><br><sub>Worker earnings</sub></td>
+    <td align="center" valign="top"><img src="docs/screenshots/app/20-worker-profile.png" width="190"><br><sub>Worker profile</sub></td>
+  </tr>
+</table>
+
+### 🔐 Security and Guardrails
+- **JWT** access tokens + rotating refresh tokens in httpOnly cookies; role-based access (household / worker / admin)
+- **Role-checked tools**: the role comes from the verified token, never from the model — a worker's chat cannot call household-only tools
+- **Prompt-injection defence**: retrieved text and tool output are wrapped in nonce-tagged data boundaries and never treated as instructions; a canary string detects prompt leaks
+- Input sanitising, **PII masking** in chat memory, output moderation, and per-user **rate limiting**
+- Secrets live only in `.env` files (git-ignored); demo passwords are read from the environment, never hard-coded
+
+---
+
+## Architecture
 
 ```
 ┌────────────────────┐   REST + cookies   ┌──────────────────────┐   SSE proxy (user's JWT)   ┌───────────────────────────┐
 │  React frontend    │ ─────────────────▶ │  Backend API         │ ─────────────────────────▶ │  AI service (TypeScript)  │
-│  Vite · :5173      │                    │  Express 5 · :3000   │ ◀───────────────────────── │  Express 5 · :4100        │
-└────────────────────┘                    │  auth, workers,      │   tool calls (user's JWT)  │  RAG · chatbot · NLP      │
-                                          │  bookings, attendance│                            │  MiniLM embeddings (local)│
-                                          │  reviews, complaints │ ── fire-and-forget ──────▶ │  Groq LLM (LangChain)     │
+│  Vite · web · PWA  │                    │  Express 5 · :3000   │ ◀───────────────────────── │  Express 5 · :4100        │
+│  Capacitor Android │                    │  auth, workers,      │   tool calls (user's JWT)  │  RAG · agent · NLP        │
+└────────────────────┘                    │  bookings, wallet,   │                            │  recommender · trust ML   │
+                                          │  salary, payments    │ ── fire-and-forget ──────▶ │  Groq LLM (LangChain)     │
                                           └─────────┬────────────┘   NLP analyze / reindex    └────────────┬──────────────┘
                                                     │            MongoDB (shared database)                 │
                                                     └──────────────────────┬───────────────────────────────┘
@@ -26,258 +200,205 @@ an FAQ knowledge base), recommends workers by semantic search, and can act on th
                                                      MongoDB (Atlas or local) · optional Redis
 ```
 
-## Tech stack
+### How the Assistant Handles "Book Sunita Devi tomorrow morning"
 
-| Part | Stack |
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant A as AI service (agent)
+    participant G as Backend API
+    U->>A: "Book Sunita Devi tomorrow morning" (+ your JWT)
+    A->>A: auth · rate limit · sanitise · load last 10 turns
+    A->>G: find_workers(name) — as you
+    G-->>A: Sunita Devi
+    A->>G: preview_booking(...) — saves a pending booking
+    G-->>A: ₹140 deposit, nothing booked yet
+    A->>A: lie-detector: no claim without a successful tool
+    A-->>U: "₹140 deposit… Shall I confirm?"
+    U->>A: "yes" / "हो" (a LATER message)
+    A->>G: create_booking() — books exactly the preview
+    G-->>A: booked
+    A-->>U: "Booked!" → your Bookings page refreshes
+```
+
+### The Recommendation Pipeline
+
+```
+ your history + all workers
+        │
+        ▼
+ 1. candidates      remove left-swiped / complained-about workers          (rules)
+ 2. 14 features     service affinity · city · price fit · rating · reliability ·
+                    taste similarity · collaborative filtering · …         (maths)
+ 3. GBDT score      P(you book this worker)                                (ML model)
+ 4. exploration     guarantee 2 slots for new workers                      (rule)
+ 5. diversity       cap per service type                                   (rule)
+ 6. reasons         top contributing features → "In your city"             (ML)
+        │
+        ▼
+   swipe cards  ──▶  your swipes  ──▶  next batch
+```
+
+---
+
+## Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Frontend (`sahaai-frontend/`) | React 18, Vite 6, React Router 6, Axios, Framer Motion, lucide-react, hand-written CSS |
-| Backend (`./`, `src/`) | Node.js, Express 5, Mongoose 9, JWT (access + refresh), bcryptjs, cookie-parser |
-| AI service (`ai-service/`) | TypeScript, Express 5, LangChain + Groq (`openai/gpt-oss-120b`), `@huggingface/transformers` (all-MiniLM-L6-v2, 384-d, runs locally), MongoDB Atlas Vector Search **or** built-in in-process vector search, optional Redis, zod |
-| Database | MongoDB (one database, `sahaai`, shared by backend and AI service) |
+| **Frontend** | React 18, Vite 6, React Router 6, Axios, Framer Motion, lucide-react, hand-written CSS (dark, marigold theme) |
+| **Mobile** | Capacitor 6 → native Android (APK) with speech-recognition, text-to-speech and status-bar plugins; installable **PWA** with service worker |
+| **i18n** | Own lightweight React-Context layer (no library), English / Hindi / Marathi dictionaries, `Intl` formatting, Noto Sans Devanagari, build-time completeness check |
+| **Backend** | Node.js 20+, Express 5, Mongoose 9, JWT (access + refresh), bcryptjs, Razorpay, Server-Sent Events |
+| **AI service** | TypeScript, Express 5, LangChain + **Groq** (`openai/gpt-oss-120b`), zod, Vitest |
+| **Embeddings** | Transformers.js MiniLM (384-d, runs **locally**, no API). Code default is multilingual `paraphrase-multilingual-MiniLM-L12-v2`; `.env.example` ships the lighter `all-MiniLM-L6-v2` — set `EMBEDDING_MODEL` to choose |
+| **Retrieval** | BM25 + vector search fused with **Reciprocal Rank Fusion**, re-ranked by similarity, reliability and recency; MongoDB Atlas Vector Search *or* a built-in in-process index |
+| **ML** | Python training scripts (`ml/`) → small JSON models served in TypeScript: GBDT recommender, text classifier, fake-review GBDT |
+| **Database** | MongoDB (one database shared by backend and AI service), optional Redis for chat memory and rate limits |
+| **Deploy** | Docker, docker-compose, nginx load balancer (`deploy/`) |
 
-## Features
+---
 
-- **Accounts & roles** — household, worker and admin; JWT access token + rotating refresh token (httpOnly cookie).
-- **Worker profiles** — service type, skills, bio, experience, hourly rate, city/area, availability; public search with filters.
-- **Bookings** — one-time, recurring (daily/weekly/monthly) and hourly (rate snapshot + estimated cost); enforced status flow:
-  `pending → accepted | rejected` (worker), `accepted → completed` (worker), `pending | accepted → cancelled` (household).
-- **Attendance** — the owner marks days present/absent; a worker can request a day with a note when the owner wasn't home; the owner approves/rejects; monthly summary with hours and amount due.
-- **Salary, calculated live from attendance** — every booking carries an agreed salary that the worker sees before accepting: per hour, per visit, or a monthly salary with paid leaves. Earnings update the moment the owner marks a day (pushed live to both sides) and roll over every day at midnight IST. Details: [Salary & payments](#salary--payments-razorpay).
-- **Payments with Razorpay** — the household pays the balance due from the booking page (UPI, card, netbanking, wallet). The server creates the order and verifies Razorpay's signature, webhooks confirm payments and refunds, and cash paid outside the app can be recorded.
-- **Reviews & complaints** — one review per completed booking (updates average rating); complaints with an admin workflow `open → reviewing → resolved`.
-- **AI assistant** (chat widget, streamed over SSE)
-  - **RAG knowledge answers** from FAQ/policy docs (`ai-service/src/rag/knowledgeDocs.ts`).
-  - **Worker recommendations** by semantic search + filters (service, city, day/slot), re-ranked by similarity, reliability and recency, shown as cards.
-  - **Actions** via tools (bookings, attendance, reviews) executed with the user's own JWT, so the backend's permissions always apply.
-  - Guardrails: input sanitising, prompt-injection boundaries, role-based tool permissions, PII masking, output moderation, "no false success claims", rate limiting.
-- **NLP analysis** of reviews/complaints (sentiment, category, severity) feeding a 0–100 **reliability score**.
+## Core AI Concepts Used
 
-## Quick start
+| Concept | Where in SahaAI |
+|---|---|
+| **LLM tool calling (agents)** | The assistant picks from 19 tools; our code validates, permission-checks and runs them as the user |
+| **RAG** (Retrieval-Augmented Generation) | Help answers come from retrieved SahaAI documents, so the assistant doesn't invent policy |
+| **Hybrid search + RRF** | BM25 (exact words) and embeddings (meaning) merged by rank, not raw score |
+| **Embeddings** | Knowledge search, worker semantic search, and the "taste vector" of workers you liked |
+| **Gradient-boosted decision trees (GBDT)** | Recommendation ranking (14 features) and fake-review detection (12 features) |
+| **Collaborative filtering** | "Households that liked this worker also liked…" from co-occurrence |
+| **Explore vs. exploit** | Reserved slots so new workers get fair exposure and the model gets fresh data |
+| **Implicit feedback learning** | Impressions, clicks, likes/dislikes, bookings and reviews become training data |
+| **Text classification + LLM second opinion** | Category, sentiment and severity of reviews and complaints |
+| **Anomaly / fraud detection** | Behavioural features, not wording, flag suspicious reviews |
+| **Guardrails** | Prompt-injection boundaries, role-checked tools, two-step confirmation, a *claim-vs-ledger* lie detector, PII masking, moderation |
+| **Multilingual NLP** | Hinglish handling, Devanagari→Latin transliteration, fuzzy name matching, language-aware replies and voice |
 
-Prerequisites: **Node.js 20+** (22 LTS recommended) and a **MongoDB** — either a MongoDB Atlas cluster or a local `mongod` (both work; see [RAG on Atlas vs local MongoDB](#rag-on-atlas-vs-local-mongodb)). Redis is optional.
+---
+
+## Project Structure
+
+```
+sahaai_codebase/
+├── src/                     Backend API (Express 5, Mongoose)
+│   ├── controllers/         bookings, salary, payments, wallet, attendance, feedback…
+│   ├── models/              Booking, Wallet, Payment, Interaction (swipes/clicks), …
+│   ├── routes/              REST routes + SSE live updates + AI proxy
+│   └── utils/               salary maths, scheduling, pay terms & negotiation
+├── ai-service/              TypeScript AI service
+│   ├── src/chat/            agent loop, 19 tools, guardrails, confirmations, memory
+│   ├── src/rag/             BM25, vector store, RRF fusion, re-ranker, knowledge docs
+│   ├── src/recsys/          14 features, GBDT scoring, exploration, diversity
+│   ├── src/trust/           fake-review features + models
+│   ├── src/nlp/             complaint / review analysis
+│   ├── models/              exported ML models (JSON)
+│   └── tests/               229 tests (unit + integration)
+├── ml/                      Python training: recommender, text classifier, fake-review model
+├── sahaai-frontend/         React app (web, PWA, Android via Capacitor)
+│   ├── src/pages/           screens
+│   ├── src/components/      swipe deck, chat widget, negotiation, salary panel…
+│   ├── src/i18n/            en / hi / mr dictionaries
+│   └── android/             native Android project
+├── deploy/                  docker-compose, nginx, load test
+├── docs/                    developer guide + screenshots
+├── run-android.ps1          one-click: servers + emulator + app
+└── START-SAHAAI.bat         double-click launcher for Windows
+```
+
+---
+
+## Quick Start
+
+**Prerequisites:** Node.js 20+, a MongoDB (Atlas free tier or local), and a free [Groq API key](https://console.groq.com). For the Android app: Android Studio's SDK + emulator and JDK 21.
 
 ```bash
-# 1. Backend API  (folder: "node template")
+# 1. Backend API
 npm install
-cp .env.example .env            # then edit MONGODB_URI and the secrets
-npm run seed                    # optional: 18 sample maids, password = SEED_MAID_PASSWORD in .env
-npm run create-admin            # optional: admin@sahaai.local, password = ADMIN_PASSWORD in .env
-npm run dev                     # http://localhost:3000
+cp .env.example .env              # set MONGODB_URI, secrets, DEMO_PASSWORD, SEED_MAID_PASSWORD, ADMIN_PASSWORD
+npm run seed                      # sample maids
+npm run seed:demo                 # demo households, workers, bookings, attendance, wallet
+npm run create-admin              # admin account
+npm run dev                       # http://localhost:3000
 
 # 2. AI service  (new terminal)
 cd ai-service
 npm install
-cp .env.example .env            # same MONGODB_URI, ACCESS_TOKEN_SECRET and INTERNAL_SERVICE_TOKEN as the backend
-                                # + GROQ_API_KEY from https://console.groq.com (free)
-npm run dev                     # http://localhost:4100
+cp .env.example .env              # same MONGODB_URI + ACCESS_TOKEN_SECRET + INTERNAL_SERVICE_TOKEN, plus GROQ_API_KEY
+npm run dev                       # http://localhost:4100
 
 # 3. Frontend  (new terminal)
 cd sahaai-frontend
 npm install
-cp .env.example .env            # VITE_API_URL=http://localhost:3000/api/v1
-npm run dev                     # http://localhost:5173
+cp .env.example .env              # VITE_API_URL=http://localhost:3000/api/v1
+npm run dev                       # http://localhost:5173
 ```
 
-On first start the AI service **automatically** seeds the FAQ knowledge base and embeds every worker
-profile that has no embedding yet (watch for `RAG index ready` in its log). The old manual steps
-(`setup:indexes`, `seed:knowledge`, `backfill:embeddings`) still exist but are no longer required.
+On first start the AI service **seeds the knowledge base and embeds every worker automatically** — watch for `RAG index ready` in its log.
 
-Check everything is wired up:
+### Run the Android app (Windows)
 
-```bash
-curl http://localhost:4100/health          # {"status":"ok","mongo":"connected","llm":"groq","rag":{"index":{"state":"ready",...}}}
-curl http://localhost:3000/api/v1/ai/status
+```powershell
+.\START-SAHAAI.bat           # or: .\run-android.ps1
 ```
 
-## Environment variables
+This starts the backend and AI service, builds the APK for your Wi-Fi address, launches the emulator (with the laptop microphone connected), installs the app and opens it. Options: `-Rebuild`, `-NoEmulator`, `-Web`, `-Emulator` (uses `10.0.2.2`, no Wi-Fi needed).
 
-**Backend — `.env`** (see `.env.example`)
+### Demo accounts
 
-| Variable | Purpose |
-|---|---|
-| `PORT` | API port (default 3000) |
-| `CORS_ORIGIN` | Comma-separated allowed origins (default `http://localhost:5173`) |
-| `MONGODB_URI`, `MONGODB_DB` | MongoDB connection and database name (default `sahaai`) |
-| `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY` | JWT access token (must equal the AI service's `ACCESS_TOKEN_SECRET`) |
-| `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY` | JWT refresh token |
-| `AI_SERVICE_URL` | Where the AI service runs (default `http://localhost:4100`) |
-| `INTERNAL_SERVICE_TOKEN` | Shared secret for backend → AI service calls (≥ 16 chars, must match) |
-| `APP_TIMEZONE` | timezone for "today" in attendance and salary (default `Asia/Kolkata`) |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys (`rzp_test_…` for free test mode). Empty = online payments off |
-| `RAZORPAY_WEBHOOK_SECRET` | secret of the Razorpay webhook → `/api/v1/payments/webhook` (optional, recommended) |
-| `LIVE_CHANGE_STREAMS` | `true` with several API replicas on a MongoDB replica set, so live salary updates cross replicas |
-| `SALARY_DAILY_JOB` | `false` to disable the midnight salary roll-over job |
-
-**AI service — `ai-service/.env`**
-
-| Variable | Purpose |
-|---|---|
-| `PORT` | default 4100 |
-| `MONGODB_URI`, `MONGODB_DB` | **same database** as the backend |
-| `ACCESS_TOKEN_SECRET` | same as backend (verifies users' JWTs) |
-| `INTERNAL_SERVICE_TOKEN` | same as backend |
-| `GATEWAY_BASE_URL` | backend URL the assistant's tools call (default `http://localhost:3000`) |
-| `GROQ_API_KEY`, `GROQ_MODEL` | LLM for chat + NLP. Without a key, retrieval still works and chat says it isn't configured |
-| `EMBEDDING_MODEL` | default `Xenova/all-MiniLM-L6-v2` (downloaded once, then cached) |
-| `REDIS_URL` | optional; empty = in-process sessions, rate limits and events (single instance) |
-| `CHAT_RATE_LIMIT_PER_MIN` | default 20 |
-
-**Frontend — `sahaai-frontend/.env`**: `VITE_API_URL` (default `http://localhost:3000/api/v1`).
-
-## RAG on Atlas vs local MongoDB
-
-- **MongoDB Atlas with vector indexes** (`npm run setup:indexes` in `ai-service/`): searches use `$vectorSearch`.
-- **Anything else** (local `mongod`, Atlas without the indexes, or an index that is still building): the service
-  detects it on the first query, logs `Atlas $vectorSearch unavailable … using in-process vector search`, and runs an
-  exact cosine search over the stored embeddings instead. Results are equivalent; it is fine for thousands of profiles.
-
-`GET /health` shows which one is in use (`rag.search.workers` / `rag.search.knowledge` = `atlas` or `local`).
-
-## Salary & payments (Razorpay)
-
-![Attendance and live salary on a booking](docs/screenshots/10-salary-attendance-household.png)
-
-**Agreed pay.** The household offers a salary while booking. The form suggests one from the worker's hourly rate × visit length:
-
-| Pay type | For | How it's earned |
+| Role | Email | Password |
 |---|---|---|
-| `per_visit` | one-time and recurring bookings | each day marked **present** earns the visit amount |
-| `hourly` | hourly bookings | hours on each present day × rate (the owner can adjust the hours when marking) |
-| `monthly` | repeating bookings | one day = monthly salary ÷ scheduled days in that month. The first *N* absences each month (**paid leaves**) are paid; further absences are deducted day by day |
+| Household | `aarav.mehta@home.sahaai.test` | your `DEMO_PASSWORD` |
+| Worker | `sushila.kamble@worker.sahaai.test` | your `DEMO_PASSWORD` |
+| Worker (Maid) | `sunita.devi@sahaai.test` | your `SEED_MAID_PASSWORD` |
+| Admin | `admin@sahaai.local` | your `ADMIN_PASSWORD` |
 
-The worker sees the offer before accepting. After acceptance it's fixed (`409` if the household tries to change it), so a worker can't be paid less than agreed. Older bookings without terms fall back to their hourly rate, or the household can set terms once.
+Passwords are never stored in the repository. Changed one in `.env`? Run `node scripts/sync-demo-passwords.js` to copy it into the database.
 
-**Live calculation.** `GET /bookings/:id/salary?month=` recomputes from attendance and payments on every request (`src/utils/salary.js`, pure functions with unit tests). It returns:
-- earned so far and the projection for the month
-- the value of one day, paid leaves used and deductions
-- days present, absent, not yet marked and upcoming
-- amount paid, balance due and any advance
-- a day-by-day breakdown with a running total
+📘 **Full details** — environment variables, API reference, salary and payments rules, load balancing, troubleshooting — are in the **[Developer Guide](docs/DEVELOPER_GUIDE.md)**. Architecture notes and results: [UPGRADE_REPORT.md](UPGRADE_REPORT.md), [PAYMENTS_SALARY_REPORT.md](PAYMENTS_SALARY_REPORT.md).
 
-Days not yet marked aren't paid until the owner marks them. A booking that starts mid-month, or is completed or cancelled, only accrues for its own days. "Today" is taken in `APP_TIMEZONE` (default `Asia/Kolkata`), so a server running in UTC still rolls over at Indian midnight.
-
-**Real time.**
-- When attendance or a payment changes, both parties get a `salary` event over **Server-Sent Events** (`GET /live`). Open salary panels and the Earnings page refresh in well under a second, with a 30-second polling fallback.
-- A **daily job** recomputes every active booking just after midnight and stores a snapshot in `salarystatements` (`src/jobs/daily-salary.js`), refreshing the previous month too during the first 3 days.
-- With several API replicas, set `LIVE_CHANGE_STREAMS=true` on Atlas so replicas forward each other's changes through MongoDB change streams.
-
-**Paying with Razorpay** (Standard Checkout; test mode is free):
-1. Household taps **Pay ₹X** → `POST /payments/order`. The server computes the amount due (a client can't choose a larger amount) and creates a Razorpay order through the REST API. No SDK dependency is needed.
-2. `checkout.js` collects the payment (UPI / card / netbanking / wallet).
-3. `POST /payments/verify` checks `HMAC_SHA256(order_id|payment_id, key_secret)` with a constant-time compare, then marks the payment paid. Verification is idempotent and safe if it races the webhook.
-4. **Webhook** `POST /payments/webhook` (raw body, `X-Razorpay-Signature` = HMAC of the body with the webhook secret) handles `payment.captured`, `order.paid`, `payment.failed` and `refund.processed`, so a payment is recorded even if the browser closes mid-checkout.
-5. **Cash** paid outside the app: `POST /payments/cash`. Workers see every payment; abandoned checkouts are hidden from them.
-
-**Set up (5 minutes, free):**
-1. Sign up at <https://dashboard.razorpay.com>, stay in **Test mode** → *Settings → API Keys → Generate key*.
-2. In `.env`: `RAZORPAY_KEY_ID=rzp_test_…` and `RAZORPAY_KEY_SECRET=…`. Restart. The log shows `💳 Razorpay TEST mode`.
-3. Pay with Razorpay's test UPI ID `success@razorpay` or a test card from <https://razorpay.com/docs/payments/payments/test-card-upi-details/>.
-4. *(Optional)* Webhook: Razorpay must be able to reach your API. Locally, use a free tunnel such as `cloudflared tunnel --url http://localhost:3000`. Then go to *Settings → Webhooks*, set the URL to `https://<tunnel>/api/v1/payments/webhook`, pick the events above, choose a secret, and put the same value in `RAZORPAY_WEBHOOK_SECRET`.
-
-> Money collected through Razorpay goes to the account that owns the keys (the platform). Paying workers' bank accounts automatically needs **Razorpay Route** (linked accounts, KYC), which is not part of this build. Without Razorpay keys the app still works: salary is calculated and cash payments can be recorded.
-
-## API reference
-
-Base URL `http://localhost:3000/api/v1`. Responses are `{ statusCode, data, message, success }`; errors are
-`{ success: false, message, errors }`. Auth = `Authorization: Bearer <accessToken>` (or the `accessToken` cookie).
-
-| Method | Path | Who | Notes |
-|---|---|---|---|
-| GET | `/healthcheck` | public | |
-| POST | `/auth/register` | public | `fullName, email, password (≥6), phone?, role? (household\|worker)` |
-| POST | `/auth/login` | public | returns `user, accessToken, refreshToken` + cookies |
-| POST | `/auth/refresh-token` | public | refresh token from cookie or body; rotates it |
-| POST | `/auth/logout` | logged in | clears cookies + stored refresh token |
-| GET | `/auth/me` | logged in | current user |
-| GET | `/workers` | public | `?serviceType=&city=&minExperience=&maxHourlyRate=` |
-| GET | `/workers/:id` | public | profile id |
-| POST / PATCH | `/workers/profile` | worker | create / update own profile |
-| GET | `/workers/me/profile` | worker | own profile |
-| POST | `/bookings` | household | `workerId, serviceType, startDate, scheduleType?, frequency?, hours?, startTime?, endDate?, notes?` |
-| GET | `/bookings/my` | household, worker | caller's bookings |
-| GET | `/bookings/:id` | party to booking | |
-| PATCH | `/bookings/:id/status` | party to booking | see the status flow above |
-| GET | `/bookings/:id/attendance?month=YYYY-MM` | party to booking | records + summary |
-| PUT | `/bookings/:id/attendance` | household (owner) | `date, status (present\|absent), hours?, note?` |
-| POST | `/bookings/:id/attendance/request` | worker | `date, note` |
-| PATCH | `/bookings/:id/attendance/:date/request` | household (owner) | `decision (approve\|reject), hours?, note?` |
-| GET | `/bookings/attendance/requests` | household | open requests from workers |
-| POST | `/reviews` | household | `bookingId, rating (1–5 integer), comment?` — booking must be completed |
-| GET | `/reviews/worker/:workerId` | public | worker's **user** id |
-| POST | `/complaints` | household | `workerId, description, bookingId?` |
-| GET | `/complaints/my` | logged in | complaints the caller raised |
-| GET | `/complaints/worker/:workerId` | that worker, admin | |
-| PATCH | `/complaints/:id/status` | admin | `open\|reviewing\|resolved` |
-| GET | `/bookings/:id/salary?month=YYYY-MM` | party to booking | live salary from attendance (see above) |
-| PATCH | `/bookings/:id/pay-terms` | household | `payType (hourly\|per_visit\|monthly), payRate, paidLeaves?` — while pending (or once on older bookings) |
-| GET | `/salary/summary?month=` | household, worker | earnings (worker) / dues (household) across bookings + recent payments |
-| GET | `/live` | logged in | `text/event-stream`: `salary` events `{ bookingId, month, reason }` |
-| GET | `/payments/config` | logged in | `{ razorpay: { enabled, key_id, test_mode, webhook }, cash_enabled }` |
-| POST | `/payments/order` | household | `bookingId, month?, amount?` (≤ balance due) → Razorpay order + checkout options |
-| POST | `/payments/verify` | household | `razorpay_order_id, razorpay_payment_id, razorpay_signature` |
-| POST | `/payments/:id/failed` | household | checkout reported a failure / was closed |
-| POST | `/payments/cash` | household | `bookingId, amount, month?, note?` |
-| GET | `/payments/booking/:bookingId` | party to booking | payment history |
-| GET | `/payments/my?month=` | household, worker | caller's payments |
-| POST | `/payments/webhook` | Razorpay | signed with `RAZORPAY_WEBHOOK_SECRET` |
-| GET | `/ai/status` | public | `{ online, database, llm, rag }` |
-| POST | `/ai/chat` | logged in | `{ message, sessionId? }` → `text/event-stream` (`token`, `workers`, `done`) |
-
-AI service (internal, `x-internal-token` header): `POST /internal/rag/retrieve`, `POST /internal/rag/reindex-worker`,
-`POST /ai/nlp/analyze`; plus `GET /health` and `POST /ai/chat` (Bearer JWT). Details in `ai-service/README.md`.
+---
 
 ## Testing
 
-```bash
-# AI service unit + integration tests (no network/DB needed)
-cd ai-service && npm test
+| Suite | Command | Result |
+|---|---|---|
+| AI service (guardrails, agent, RAG, recommender, trust, voice booking, multilingual) | `cd ai-service && npm test` | **229 passing** |
+| Backend (salary, schedule, wallet and deposit maths) | `npm run test:unit` | **20 passing** |
+| Backend API end-to-end | `npm run test:api` | runs against a live server |
+| Assistant end-to-end with the real LLM | `cd ai-service && npm run test:chat-e2e` | runs real booking flows through the live agent |
+| i18n completeness | `cd sahaai-frontend && npm run check:i18n` | fails the build if any language is missing a string |
 
-# Full API test — every endpoint, against a RUNNING backend + AI service (creates its own test users)
-npm run create-admin      # once, so the admin checks can log in
-npm run test:api          # prints ✓/✗ per check (incl. 46 salary + Razorpay checks)
-npm run test:unit         # salary rules, Razorpay signatures, time slots (node:test)
+> **Honest note on the ML models.** There is no real marketplace data yet, so the recommender and fake-review models ship trained on a **realistic simulator** (`ml/synthetic_*.py`, evaluated with time-based splits and held-out phrases — fake-review model: ROC-AUC 0.92, precision 95% / recall 83% at its threshold, *on synthetic data*). Every swipe, click, booking and review is logged, and `npm run ml:export-interactions` exports real data so both models can be retrained on real users.
 
-# Chatbot end-to-end without a Groq key: real embeddings, vector search and backend calls,
-# with a scripted stand-in for the LLM
-cd ai-service && npm run test:chat-e2e
-```
+---
 
-## Troubleshooting
+## Roadmap
 
-| Symptom | Cause / fix |
-|---|---|
-| Chat widget says **"Offline right now"** | The AI service isn't reachable at `AI_SERVICE_URL`. Start it (`cd ai-service && npm run dev`) — the widget re-checks every 15 s and recovers by itself. |
-| Widget says **"Starting up (database connecting)…"** | AI service is up but can't reach MongoDB yet — check `MONGODB_URI` and Atlas *Network Access* (IP allow-list). It retries automatically. |
-| Widget says **"Limited: AI model key not configured"** | Set `GROQ_API_KEY` in `ai-service/.env` and restart. |
-| Reply: *"can't sign in to its language model"* | The Groq key is invalid or revoked — create a new one at console.groq.com. |
-| Worker search / FAQ answers come back empty | Check `GET :4100/health` → `rag.index.state` should be `ready`. If `failed`, the error is in `rag.index.error` (usually the embedding model couldn't download — needs internet once). |
-| `401` from `/ai/chat` | `ACCESS_TOKEN_SECRET` differs between backend and AI service. |
-| Reviews/complaints never get analysed | `INTERNAL_SERVICE_TOKEN` differs between the two `.env` files, or no `GROQ_API_KEY`. |
+- [ ] Retrain the recommender and fake-review models on real logged interactions
+- [ ] Production deployment with HTTPS and a signed release build for the Play Store
+- [ ] Razorpay live mode and real UPI payouts (RazorpayX)
+- [ ] Push notifications for offers, attendance requests and salary due dates
+- [ ] More languages (Tamil, Telugu, Bengali, Kannada) — the i18n layer and prompts are language-agnostic
+- [ ] Worker verification with ID checks
+- [ ] In-chat photo sharing for complaints
 
-## Project structure
+---
 
-```
-node template/
-├─ src/                       Backend API (Express 5 + Mongoose)
-│  ├─ app.js, index.js        app setup / entry point
-│  ├─ controllers/            auth, worker-profile, booking, attendance, feedback, healthcheck
-│  ├─ models/                 user, worker-profile, booking, attendance, feedback (review + complaint)
-│  ├─ routes/                 one router per module + ai-router (status + SSE chat proxy)
-│  ├─ middlewares/            verifyJWT / authorizeRoles, error handler
-│  └─ utils/                  ApiError/ApiResponse, tokens, validation constants, AI client
-├─ scripts/                   seed-maids.js, create-admin.js, api-test.js
-├─ ai-service/                RAG + chatbot + NLP (TypeScript)
-│  ├─ src/chat/               agent loop, tools, system prompt, guardrails, SSE route
-│  ├─ src/rag/                retriever, re-ranker, vector store (Atlas + local fallback), indexing, FAQ docs
-│  ├─ src/nlp/                review/complaint analyzer
-│  ├─ src/reliability/        reliability score recompute
-│  ├─ scripts/                setup-indexes, seed-knowledge, backfill-embeddings, chat-e2e
-│  └─ tests/                  vitest unit + integration tests
-└─ sahaai-frontend/           React app (pages, components, context, styles)
-```
+## Author
 
-## Security notes
+Built by [@pavithrasunilkumar](https://github.com/pavithrasunilkumar)
 
-- Never commit real `.env` files. Use long random values for `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` and `INTERNAL_SERVICE_TOKEN` in any shared deployment.
-- Admin accounts can't be created through signup — use `npm run create-admin`.
-- Set `NODE_ENV=production` in production (secure cookies, no stack traces in error responses).
+Also by the author: [IntriVue](https://github.com/pavithrasunilkumar/IntriVue) — AI-powered adaptive interview platform.
+
+---
+
+## Support
+
+If SahaAI is useful or interesting, please ⭐ the repository. Issues and suggestions are welcome.
+
+---
+
+## License
+
+This is an educational project. A license has not been chosen yet — until one is added, all rights are reserved by the authors.

@@ -556,9 +556,13 @@ body {
 .swipe-card-behind .worker-card {
   box-shadow: none;
 }
+/* waiting cards are plain plates: their text would show through and clutter the stack */
+.swipe-card-behind .worker-card > * {
+  visibility: hidden;
+}
 .swipe-stamp {
   position: absolute;
-  top: 18px;
+  top: -14px; /* sits on the card's top edge so it never covers the worker's name */
   z-index: 2;
   padding: 4px 12px;
   border-radius: 8px;

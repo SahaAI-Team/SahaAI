@@ -21,6 +21,8 @@ const SUCCESS_CLAIM = new RegExp(
   [
     `\\bi(?:'ve|\\s+have|\\s+just|'ll\\s+have)?\\s+(?:\\w+\\s+){0,2}${ACTION}\\b`,
     `\\byour\\s+(?:\\w+\\s+){0,2}(?:is|are|was|were|has|have)\\s+(?:now\\s+)?(?:been\\s+)?(?:successfully\\s+)?${ACTION}\\b`,
+    // "Your booking for Sunita Devi (maid) tomorrow morning is confirmed": details between subject and verb
+    `\\byour\\s+(?:booking|payment|complaint|request|review|withdrawal)\\b[^.!?|]{0,90}?\\b(?:is|are|was|has\\s+been)\\s+(?:now\\s+)?(?:successfully\\s+)?${ACTION}\\b`,
     `\\b(?:it|this|that)\\s+(?:is|was|has\\s+been)\\s+(?:now\\s+)?(?:successfully\\s+)?${ACTION}\\b`,
     `\\b(?:is|are|was|were|has\\s+been|have\\s+been)\\s+now\\s+${ACTION}\\b`,
     `\\bsuccessfully\\b`,
