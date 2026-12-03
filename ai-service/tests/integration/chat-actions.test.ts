@@ -27,12 +27,14 @@ describe("false 'I handled it' claims are caught", () => {
       "Your complaint has been filed.",
       "मैंने आपकी शिकायत दर्ज कर दी है।",
       "complaint register ho gayi hai",
+      "Your booking for Sunita Devi (maid) tomorrow morning (7 am – 11 am) is confirmed.",
     ]) expect(claimsSuccess(t), t).toBe(true);
   });
   it("explanations of how complaints work are not claims", () => {
     for (const t of [
       "Complaints are reviewed by the SahaAI team once filed.",
       "You can file a complaint from the booking page.",
+      "Your booking is confirmed once the worker accepts it.",
     ]) expect(claimsSuccess(t), t).toBe(false);
   });
   it("a reply claiming a complaint was forwarded, with no tool call, is replaced", async () => {

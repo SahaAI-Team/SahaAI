@@ -78,6 +78,13 @@ async function readStream(res, { onToken, onWorkers, onDone }) {
   }
 }
 
+/** Shows **bold** as bold (the model often uses it) instead of printing the asterisks. Nothing else is interpreted. */
+function RichText({ text }) {
+  return text.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
+  );
+}
+
 export default function ChatWidget() {
   const { user } = useAuth();
   const { t, lang, speechLang } = useI18n();
@@ -282,7 +289,7 @@ export default function ChatWidget() {
               {messages.map((m, i) => (
                 <Fragment key={i}>
                   <div className={`chat-msg chat-msg-${m.role}`}>
-                    {m.text || (busy && i === messages.length - 1 ? <span className="chat-typing"><i /><i /><i /></span> : "")}
+                    {m.text ? (m.role === "bot" ? <RichText text={m.text} /> : m.text) : busy && i === messages.length - 1 ? <span className="chat-typing"><i /><i /><i /></span> : ""}
                     {m.role === "bot" && m.text && canSpeak() && !(busy && i === messages.length - 1) && (
                       <button
                         type="button"
