@@ -387,9 +387,8 @@ Passwords are never stored in the repository. Changed one in `.env`? Run `node s
 
 ## Author
 
-Built by [@pavithrasunilkumar](https://github.com/pavithrasunilkumar)
+Built by [@pavithrasunilkumar](https://github.com/pavithrasunilkumar) , [@SakshamxMidha](https://github.com/SakshamxMidha) 
 
-Also by the author: [IntriVue](https://github.com/pavithrasunilkumar/IntriVue) — AI-powered adaptive interview platform.
 
 ---
 
