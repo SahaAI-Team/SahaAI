@@ -400,4 +400,4 @@ If SahaAI is useful or interesting, please ⭐ the repository. Issues and sugges
 
 ## License
 
-This is an educational project. A license has not been chosen yet — until one is added, all rights are reserved by the authors.
+This is an educational project. A license has not been chosen yet until one is added, all rights are reserved by the authors.
