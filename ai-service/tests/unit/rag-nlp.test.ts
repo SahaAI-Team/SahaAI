@@ -17,6 +17,7 @@ describe("rerank", () => {
         { id: "high", similarity: 0.8, reliabilityScore: 95, updatedAt: now },
       ],
       2,
+      
       now,
     );
     expect(top!.id).toBe("high");
