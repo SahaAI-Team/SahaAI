@@ -1,6 +1,6 @@
 # SahaAI — AI-Powered Household Workforce Platform
 
-**Find, book, pay and trust domestic help — in English, हिंदी and मराठी. Swipe to discover, talk to book, and let AI keep everyone honest.**
+**Find, book, pay and trust domestic help — in English, हिंदी and मराठी. Swipe to discover, talk to book, and let AI keep everyone HONEST.**
 
 ![Status](https://img.shields.io/badge/Status-Active-success)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20PWA%20%7C%20Web-F2C331?style=for-the-badge)
