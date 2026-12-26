@@ -1,6 +1,6 @@
 # SahaAI — AI-Powered Household Workforce Platform
 
-**Find, book, pay and trust domestic help — in English, हिंदी and मराठी. Swipe to discover, talk to book, and let AI keep everyone HONEST.**
+**Find, book, pay and trust domestic help  in English, हिंदी and मराठी. Swipe to discover, talk to book, and let AI keep everyone HONEST.**
 
 ![Status](https://img.shields.io/badge/Status-Active-success)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20PWA%20%7C%20Web-F2C331?style=for-the-badge)
@@ -51,7 +51,7 @@ Millions of Indian households depend on domestic help, and most of it still runs
 | Attendance is remembered, or scribbled in a notebook | Arguments over leave days and how much salary is due |
 | Salary is paid in cash | No record, no proof, no way to pay a worker who isn't home |
 | Reviews on open platforms | Easy to fake, easy to buy, easy to use for revenge |
-| Apps are in English | The worker — the person most affected — often can't read them |
+| Apps are in English | The worker the person most affected  often can't read them |
 
 **SahaAI's answer, in one flow:**
 
@@ -164,7 +164,7 @@ Every step produces data that makes the next step fairer: swipes and bookings tr
 - A **fake-review detector** (GBDT, 12 behavioural features: account age, review bursts, copied text, time-to-review, one household dominating a worker's reviews…) flags suspicious reviews with human-readable reasons
 - A **reliability score (0–100)** blends rating (60%) with conduct (40%), weights the *worst* incident so one serious problem isn't averaged away, and ignores flagged fake reviews
 - Admins get a **triaged desk**: urgent safety and theft cases first, with the AI's reasoning
-- Workers have their own app: requests (with counter-offers marked), live earnings, payout account, and a profile with service, rate and availability
+- Worker have their own app: requests (with counter-offers marked), live earnings, payout account, and a profile with service, rate and availability
 
 <table>
   <tr>
